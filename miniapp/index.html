@@ -264,7 +264,9 @@
 </style>
 <link rel="stylesheet" href="./studio.css?v=fs-b18b7a4">
 <link rel="stylesheet" href="./dock.css?v=fs-b18b7a4">
-<link rel="stylesheet" href="./feed.css?v=ex-20261231">
+<link rel="stylesheet" href="./feed.css?v=car-20261231">
+<link rel="stylesheet" href="./reels.css?v=reels-2">
+<script src="./reels.js?v=reels-2" defer></script>
 <script src="./dock.js?v=fs-b18b7a4" defer></script>
 <style>
   /* Telegram safe area (JS vars) must also clear studio.css paddings. */
@@ -306,28 +308,62 @@
             <div class="meta" id="up-text">Загружаю…</div>
           </div>
         </div>
-        <section class="ex" id="examples" aria-label="Примеры форматов">
-          <div class="ex-head">
-            <h2 class="ex-h">Примеры</h2>
-            <span class="ex-hint">До → После · листай</span>
+        <section class="car" id="examples" aria-label="Карусель возможностей KLEOS">
+          <div class="car-head">
+            <h2 class="car-h">До → После</h2>
+            <span class="car-count" id="car-count" aria-live="polite">1 / 3</span>
           </div>
-          <div class="ex-rail" id="ex-rail" role="list">
-            <button type="button" class="ex-card" role="listitem" data-ex="expert" aria-haspopup="dialog">
-              <span class="ex-kick">Экспертный · пример</span>
-              <b class="ex-t">Три ошибки в первом кадре</b>
-              <span class="ex-cta">Смотреть «До → После»</span>
+          <div class="car-stage">
+            <div class="car-rail" id="car-rail" role="list" tabindex="0" aria-label="Карточки: листай свайпом">
+              <article class="car-card" role="listitem" data-slide="0" aria-labelledby="car-t-0">
+                <div class="car-media">
+                  <img src="./demo/skin.webp" width="540" height="960" alt="Иллюстрация: мягкая ретушь на портрете, слева — кожа до, справа — после" draggable="false">
+                  <span class="car-kick car-kick--concept">Концепт</span>
+                  <span class="car-split" aria-hidden="true"><b>До</b><i>→</i><b>После</b></span>
+                  <div class="car-info">
+                    <h3 class="car-t" id="car-t-0">Мягкая ретушь</h3>
+                    <p class="car-sub">Кожа мягче, черты лица — без «пластики».</p>
+                  </div>
+                </div>
+              </article>
+              <article class="car-card" role="listitem" data-slide="1" aria-labelledby="car-t-1">
+                <div class="car-media">
+                  <img src="./demo/insert.webp" width="540" height="960" alt="Иллюстрация: ИИ-вставка — слева кадр с кофе, справа в нижнюю часть добавлена вставка с зёрнами" draggable="false">
+                  <span class="car-kick car-kick--concept">Концепт</span>
+                  <span class="car-split" aria-hidden="true"><b>До</b><i>→</i><b>После</b></span>
+                  <div class="car-info">
+                    <h3 class="car-t" id="car-t-1">ИИ-вставки</h3>
+                    <p class="car-sub">Второй план поверх говорящего — по смыслу речи.</p>
+                  </div>
+                </div>
+              </article>
+              <article class="car-card" role="listitem" data-slide="2" aria-labelledby="car-t-2">
+                <div class="car-media">
+                  <img src="./demo/captions-readable.webp" width="540" height="960" alt="Иллюстрация: слева кадр без субтитров, справа тот же кадр с субтитрами «Снимаю на телефон» и «Субтитры — по словам»" draggable="false">
+                  <span class="car-kick">Есть в KLEOS</span>
+                  <span class="car-split" aria-hidden="true"><b>До</b><i>→</i><b>После</b></span>
+                  <div class="car-info">
+                    <h3 class="car-t" id="car-t-2">Субтитры</h3>
+                    <p class="car-sub">Фразами или по словам — по вашей речи.</p>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+          <div class="car-nav">
+            <button type="button" class="car-arrow" id="car-prev" aria-label="Предыдущая карточка">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
             </button>
-            <button type="button" class="ex-card" role="listitem" data-ex="story" aria-haspopup="dialog">
-              <span class="ex-kick">История · пример</span>
-              <b class="ex-t">Как я переснял один дубль, а не весь ролик</b>
-              <span class="ex-cta">Смотреть «До → После»</span>
-            </button>
-            <button type="button" class="ex-card" role="listitem" data-ex="review" aria-haspopup="dialog">
-              <span class="ex-kick">Обзор · пример</span>
-              <b class="ex-t">Что реально умеет KLEOS за 60 секунд</b>
-              <span class="ex-cta">Смотреть «До → После»</span>
+            <div class="car-dots" role="tablist" aria-label="Выбор карточки">
+              <button type="button" role="tab" class="car-dot on" data-go-slide="0" aria-label="Мягкая ретушь" aria-selected="true"></button>
+              <button type="button" role="tab" class="car-dot" data-go-slide="1" aria-label="ИИ-вставки" aria-selected="false"></button>
+              <button type="button" role="tab" class="car-dot" data-go-slide="2" aria-label="Субтитры" aria-selected="false"></button>
+            </div>
+            <button type="button" class="car-arrow" id="car-next" aria-label="Следующая карточка">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
             </button>
           </div>
+          <p class="car-foot">Изображения — сгенерированные иллюстрации результата. «Мягкая ретушь» и «ИИ-вставки» — концепт, пока недоступны.</p>
         </section>
         <section class="feed" id="feed" aria-label="Рекомендации">
           <div class="fd-head">
@@ -647,36 +683,34 @@
   <div class="toast" id="toast"></div>
 </div>
 
-<div class="ex-modal hidden" id="ex-modal" role="dialog" aria-modal="true" aria-labelledby="ex-m-title">
-  <div class="ex-sheet" role="document">
-    <div class="ex-sheet-head">
-      <div class="ex-sheet-t">
-        <span class="ex-kick" id="ex-m-kick"></span>
-        <h2 class="ex-m-title" id="ex-m-title"></h2>
+<div class="car-modal hidden" id="car-modal" role="dialog" aria-modal="true" aria-labelledby="car-m-title">
+  <div class="car-sheet" role="document">
+    <div class="car-sheet-head">
+      <div class="car-sheet-t">
+        <span class="car-kick" id="car-m-kick"></span>
+        <h2 class="car-m-title" id="car-m-title"></h2>
       </div>
-      <button type="button" class="ex-close" id="ex-close" aria-label="Закрыть пример">
+      <button type="button" class="car-close" id="car-close" aria-label="Закрыть просмотр">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg>
       </button>
     </div>
-    <p class="ex-note" id="ex-m-note"></p>
-    <div class="ex-flow">
-      <div class="ex-step">
-        <div class="ex-step-t">До · исходная речь</div>
-        <p id="ex-m-before"></p>
-      </div>
-      <div class="ex-arrow" aria-hidden="true">→</div>
-      <div class="ex-step ex-step-after">
-        <div class="ex-step-t">После · монтаж</div>
-        <p id="ex-m-after"></p>
-      </div>
+    <figure class="car-figure">
+      <img id="car-m-img" width="540" height="960" alt="">
+      <figcaption class="car-figcap">
+        <span>Слева — До</span><span>Справа — После</span>
+      </figcaption>
+    </figure>
+    <p class="car-note" id="car-m-note"></p>
+    <div class="car-sheet-nav">
+      <button type="button" class="car-arrow" id="car-m-prev" aria-label="Предыдущая карточка">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
+      </button>
+      <span class="car-count" id="car-m-count">1 / 3</span>
+      <button type="button" class="car-arrow" id="car-m-next" aria-label="Следующая карточка">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+      </button>
     </div>
-    <div class="ex-demo" id="ex-m-demo" hidden>
-      <div class="ex-step-t">Локальный демо-артефакт</div>
-      <p class="ex-demo-note">Черновая озвучка (espeak-ng) и SRT-нарезка сделаны локально для примера. Это не результат движка KLEOS.</p>
-      <audio id="ex-m-audio" controls preload="none" src="./demo/example-before.wav"></audio>
-      <pre class="ex-srt" id="ex-m-srt"></pre>
-    </div>
-    <p class="ex-foot">Пример сценария, а не готовый ролик. KLEOS собирает сценарии из вашей загруженной речи.</p>
+    <p class="car-foot">Сгенерированные иллюстрации результата, а не кадры из роликов. «Мягкая ретушь» и «ИИ-вставки» — концепт, в KLEOS пока недоступны. Субтитры уже работают.</p>
   </div>
 </div>
 
@@ -1341,74 +1375,139 @@ $("render-btn").onclick = doRender;
   }
 })();
 
-(function initExamples(){
-  const modal = document.getElementById("ex-modal");
-  const rail = document.getElementById("ex-rail");
+(function initCarousel(){
+  const modal = document.getElementById("car-modal");
+  const rail = document.getElementById("car-rail");
   if (!modal || !rail) return;
-  const SRT = "1\n00:00:00,000 --> 00:00:03,400\nТри ошибки в первом кадре.\n\n2\n00:00:03,600 --> 00:00:06,900\nПриветствие — вырежи или перенеси в конец.\n\n3\n00:00:07,100 --> 00:00:09,300\nНачни с утверждения, а не с «сейчас будет полезно».";
-  const EX = {
-    expert: {
-      kick: "Экспертный · пример",
-      title: "Три ошибки в первом кадре",
-      note: "Формат: один тезис и три коротких пункта. Слева — сырая речь, справа — сжатый сценарий.",
-      before: "«Э-э, привет. Сегодня я расскажу, как снимать видео. Ну, в общем, самое главное — не начинать с приветствия. Ещё ошибка — говорить “сейчас будет полезно”. И третья — не смотреть в камеру.»",
-      after: "«Три ошибки в первом кадре. Первая — приветствие: его вырезают. Вторая — “сейчас будет полезно”: это обещание вместо мысли. Третья — взгляд мимо камеры. Начни с утверждения: “Три ошибки, из-за которых вас пролистывают”.»",
-      demo: true
+  const cards = [...rail.querySelectorAll(".car-card")];
+  if (!cards.length) return;
+  const dots = [...document.querySelectorAll("[data-go-slide]")];
+  const prevBtn = document.getElementById("car-prev");
+  const nextBtn = document.getElementById("car-next");
+  const countEl = document.getElementById("car-count");
+  const mImg = document.getElementById("car-m-img");
+  const mTitle = document.getElementById("car-m-title");
+  const mKick = document.getElementById("car-m-kick");
+  const mNote = document.getElementById("car-m-note");
+  const mCount = document.getElementById("car-m-count");
+  const mPrev = document.getElementById("car-m-prev");
+  const mNext = document.getElementById("car-m-next");
+  const SLIDES = [
+    {
+      title: "Мягкая ретушь", kick: "Концепт",
+      img: "./demo/skin.webp",
+      alt: "Иллюстрация: мягкая ретушь на портрете, слева — кожа до, справа — после",
+      note: "Так может выглядеть мягкая ретушь: кожа ровнее, черты лица и текстура сохранены. Это сгенерированная иллюстрация, а не результат KLEOS — функция пока в разработке."
     },
-    story: {
-      kick: "История · пример",
-      title: "Как я переснял один дубль, а не весь ролик",
-      note: "Формат: сбой → что сделал → вывод. Одна конкретная ситуация вместо общих советов.",
-      before: "«Так… ну, давайте ещё раз. В общем, я записал весь ролик, посмотрел и понял, что на середине сбился. Я сначала хотел переснимать всё, потом подумал: зачем? Переснял только этот абзац, склеил — и всё.»",
-      after: "«Я записал ролик и сбился на середине. Хотел переснимать всё. Переснял один абзац, склеил — и ролик готов. Вывод: переснимай сбойный кусок, а не весь дубль.»",
-      demo: false
+    {
+      title: "ИИ-вставки", kick: "Концепт",
+      img: "./demo/insert.webp",
+      alt: "Иллюстрация: ИИ-вставка — слева кадр с кофе, справа в нижнюю часть добавлена вставка с зёрнами",
+      note: "Так может выглядеть ИИ-вставка по смыслу речи: второй план с зёрнами поверх кадра. Это сгенерированная иллюстрация, а не результат KLEOS — функция пока в разработке."
     },
-    review: {
-      kick: "Обзор · пример",
-      title: "Что реально умеет KLEOS за 60 секунд",
-      note: "Формат: что на входе → что на выходе → чего не делает. Без обещаний лишнего.",
-      before: "«Загружаешь видео, он распознаёт речь, даёт три сценария. Выбираешь, и он режет по смыслу и ставит субтитры. Только это не волшебство: исходник должен быть внятным.»",
-      after: "«KLEOS: загрузил видео → распознал речь → три сценария → выбрал → монтаж с субтитрами. Он не исправит невнятный исходник и не снимет за вас — это монтаж по вашей речи.»",
-      demo: false
+    {
+      title: "Субтитры", kick: "Есть в KLEOS",
+      img: "./demo/captions-readable.webp",
+      alt: "Иллюстрация: слева кадр без субтитров, справа тот же кадр с субтитрами «Снимаю на телефон» и «Субтитры — по словам»",
+      note: "Субтитры по вашей речи: фразами или по словам, с настройкой шрифта и стиля. На карточке — пример подписи в две строки. Изображение — иллюстрация."
     }
-  };
-  const $m = id => document.getElementById(id);
+  ];
+  let cur = 0;
   let lastFocus = null;
-  function openEx(key, from){
-    const d = EX[key]; if (!d) return;
+
+  function setActive(i){
+    cur = Math.max(0, Math.min(SLIDES.length - 1, i));
+    countEl.textContent = (cur + 1) + " / " + SLIDES.length;
+    dots.forEach((d, n) => {
+      const on = n === cur;
+      d.classList.toggle("on", on);
+      d.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === SLIDES.length - 1;
+    prevBtn.setAttribute("aria-disabled", cur === 0 ? "true" : "false");
+    nextBtn.setAttribute("aria-disabled", cur === SLIDES.length - 1 ? "true" : "false");
+  }
+  function goTo(i, smooth){
+    const n = Math.max(0, Math.min(SLIDES.length - 1, i));
+    const left = cards[n].offsetLeft - cards[0].offsetLeft;
+    rail.scrollTo({ left, behavior: smooth === false ? "auto" : "smooth" });
+    setActive(n);
+  }
+  function nearest(){
+    const x = rail.scrollLeft;
+    let best = 0, bd = Infinity;
+    cards.forEach((c, n) => {
+      const d = Math.abs((c.offsetLeft - cards[0].offsetLeft) - x);
+      if (d < bd){ bd = d; best = n; }
+    });
+    return best;
+  }
+  let raf = 0;
+  rail.addEventListener("scroll", () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; setActive(nearest()); });
+  }, { passive: true });
+  prevBtn.addEventListener("click", () => { goTo(cur - 1); haptic(); });
+  nextBtn.addEventListener("click", () => { goTo(cur + 1); haptic(); });
+  dots.forEach(d => d.addEventListener("click", () => {
+    goTo(Number(d.dataset.goSlide)); haptic();
+  }));
+  rail.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight"){ e.preventDefault(); goTo(cur + 1); }
+    else if (e.key === "ArrowLeft"){ e.preventDefault(); goTo(cur - 1); }
+    else if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openView(cur, rail); }
+  });
+  rail.addEventListener("click", e => {
+    const c = e.target.closest(".car-card");
+    if (!c) return;
+    openView(Number(c.dataset.slide), c);
+  });
+
+  function renderModal(i){
+    const s = SLIDES[i];
+    mImg.src = s.img; mImg.alt = s.alt;
+    mTitle.textContent = s.title;
+    mKick.textContent = s.kick;
+    mKick.classList.toggle("car-kick--concept", i < 2);
+    mNote.textContent = s.note;
+    mCount.textContent = (i + 1) + " / " + SLIDES.length;
+    mPrev.disabled = i === 0;
+    mNext.disabled = i === SLIDES.length - 1;
+  }
+  function openView(i, from){
+    cur = i;
     lastFocus = from || document.activeElement;
-    $m("ex-m-kick").textContent = d.kick;
-    $m("ex-m-title").textContent = d.title;
-    $m("ex-m-note").textContent = d.note;
-    $m("ex-m-before").textContent = d.before;
-    $m("ex-m-after").textContent = d.after;
-    const demo = $m("ex-m-demo");
-    demo.hidden = !d.demo;
-    if (d.demo) $m("ex-m-srt").textContent = SRT;
-    const au = $m("ex-m-audio");
-    if (au) { try { au.pause(); au.currentTime = 0; } catch(e){} }
+    renderModal(i);
     modal.classList.remove("hidden");
     document.documentElement.style.overflow = "hidden";
-    $m("ex-close").focus({ preventScroll: true });
+    document.getElementById("car-close").focus({ preventScroll: true });
     if (window.Telegram?.WebApp?.HapticFeedback) { try { tg?.HapticFeedback?.impactOccurred?.("light"); } catch(e){} }
   }
-  function closeEx(){
+  function closeView(){
     if (modal.classList.contains("hidden")) return;
     modal.classList.add("hidden");
     document.documentElement.style.overflow = "";
-    const au = $m("ex-m-audio");
-    if (au) { try { au.pause(); } catch(e){} }
+    goTo(cur, false);
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
   }
-  rail.addEventListener("click", e => {
-    const c = e.target.closest(".ex-card");
-    if (c) openEx(c.dataset.ex, c);
-  });
-  $m("ex-close").addEventListener("click", closeEx);
-  modal.addEventListener("click", e => { if (e.target === modal) closeEx(); });
+  function stepModal(d){
+    const n = cur + d;
+    if (n < 0 || n >= SLIDES.length) return;
+    cur = n;
+    renderModal(cur);
+  }
+  document.getElementById("car-close").addEventListener("click", closeView);
+  mPrev.addEventListener("click", () => stepModal(-1));
+  mNext.addEventListener("click", () => stepModal(1));
+  modal.addEventListener("click", e => { if (e.target === modal) closeView(); });
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && !modal.classList.contains("hidden")) closeEx();
+    if (modal.classList.contains("hidden")) return;
+    if (e.key === "Escape") closeView();
+    else if (e.key === "ArrowRight") stepModal(1);
+    else if (e.key === "ArrowLeft") stepModal(-1);
   });
+  setActive(0);
 })();
 </script>
 </body>
