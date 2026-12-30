@@ -1,0 +1,187 @@
+/* KLEOS dock: optics behind the controls, never on the labels. */
+.tabs {
+  padding: 0 12px 12px;
+  padding: 0 max(12px, env(safe-area-inset-right))
+    calc(12px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.tabs .tabs-in {
+  position: relative;
+  width: 100%;
+  max-width: 452px;
+  min-width: 0;
+  margin: 0;
+  padding: 5px;
+  gap: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+
+.tabs .tabs-in::before,
+.tabs .tabs-in::after,
+.tabs .dock-lens,
+.tabs .dock-lens::after {
+  position: absolute;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* The nearly clear image survives under the neutral contrast tint. */
+.tabs .tabs-in::before {
+  content: "";
+  z-index: 0;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(14,14,14,.62), rgba(3,3,3,.67));
+  -webkit-backdrop-filter: blur(2px) grayscale(1);
+  backdrop-filter: blur(2px) grayscale(1);
+  box-shadow: 0 2px 6px rgba(0,0,0,.4), 0 14px 28px -9px rgba(0,0,0,.85),
+    inset 0 1px 2px rgba(255,255,255,.13), inset 0 -3px 8px rgba(0,0,0,.42);
+}
+
+.tabs .tabs-in.dock-refracts::before {
+  backdrop-filter: url(#kleos-dock-refraction) grayscale(1);
+}
+
+.tabs .tabs-in::after {
+  content: "";
+  z-index: 1;
+  inset: 0;
+  border: 1px solid rgba(255,255,255,.17);
+  background: radial-gradient(ellipse at 18% -16%, rgba(255,255,255,.16), transparent 49%),
+    radial-gradient(ellipse at 90% 117%, rgba(255,255,255,.10), transparent 46%);
+  box-shadow: inset 0 1px rgba(255,255,255,.16), inset 0 -1px rgba(255,255,255,.08);
+}
+
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  .tabs .tabs-in::after,
+  .tabs .dock-lens::after {
+    border: 0;
+    box-shadow: none;
+    padding: 1px;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .tabs .tabs-in::after {
+    background: radial-gradient(ellipse at 21% -17%, rgba(255,255,255,.90), transparent 52%),
+      radial-gradient(ellipse at 82% 120%, rgba(255,255,255,.51), transparent 52%),
+      linear-gradient(146deg, #6b6b6b, #282828 44%, #303030 65%, #707070);
+  }
+}
+
+.tabs .tabs-in > .tab {
+  position: relative;
+  z-index: 3;
+  pointer-events: auto;
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 52px;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 1px;
+  border-radius: 999px;
+  color: #dedede;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  letter-spacing: 0;
+  text-shadow: 0 1px 2px #030303;
+  transition: color 140ms ease;
+}
+
+.tabs .tabs-in > .tab svg {
+  flex: 0 0 auto;
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  transition: none;
+}
+
+/* The same material in place when JavaScript isn't available. */
+.tabs .tabs-in {
+  --dock-lens-fill: radial-gradient(ellipse at 27% -25%, rgba(255,255,255,.27), transparent 72%),
+    linear-gradient(150deg, rgba(255,255,255,.13), rgba(255,255,255,.045) 61%, rgba(255,255,255,.10));
+  --dock-lens-depth: inset 0 1px 2px rgba(255,255,255,.30),
+    inset 0 -2px 4px rgba(255,255,255,.09), 0 4px 8px -3px rgba(0,0,0,.70);
+}
+
+.tabs .tabs-in > .tab.on {
+  color: #fff;
+  background: var(--dock-lens-fill);
+  box-shadow: var(--dock-lens-depth);
+}
+
+.tabs .tabs-in.dock-has-lens > .tab.on {
+  background: none;
+  box-shadow: none;
+}
+
+.tabs .tabs-in > .tab:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
+}
+
+.tabs .tabs-in > .tab:active {
+  color: #fff;
+  text-shadow: 0 0 7px rgba(255,255,255,.55), 0 1px 2px #030303;
+}
+
+@media (hover: hover) {
+  .tabs .tabs-in > .tab:hover { color: #fff; }
+}
+
+.tabs .dock-lens {
+  z-index: 2;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: var(--dock-lens-width, 0px);
+  transform: translateX(var(--dock-lens-x, 0px));
+  opacity: 0;
+  background: var(--dock-lens-fill);
+  box-shadow: var(--dock-lens-depth);
+}
+
+.tabs .dock-lens::after {
+  content: "";
+  inset: 0;
+  border: 1px solid rgba(255,255,255,.23);
+}
+
+@supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+  .tabs .dock-lens::after {
+    border: 0;
+    background: linear-gradient(142deg, rgba(255,255,255,.74), rgba(255,255,255,.08) 49%,
+      rgba(255,255,255,.17) 69%, rgba(255,255,255,.48));
+  }
+}
+
+.tabs .dock-has-lens > .dock-lens { opacity: 1; }
+
+.tabs .dock-filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabs .tabs-in > .tab { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .tabs .tabs-in { border: 1px solid ButtonText; background: Canvas; }
+  .tabs .tabs-in::before, .tabs .tabs-in::after, .tabs .dock-lens { display: none; }
+  .tabs .tabs-in > .tab { color: ButtonText; text-shadow: none; }
+  .tabs .tabs-in > .tab.on { outline: 1px solid Highlight; outline-offset: -2px; }
+  .tabs .tabs-in > .tab:focus-visible { outline: 2px solid Highlight; outline-offset: -4px; }
+}
