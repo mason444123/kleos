@@ -242,7 +242,7 @@
   .toast.on{opacity:1;transform:translate(-50%,0)}
   .hidden{display:none!important}
 
-  /* Aura-inspired landing. The app shell and inner screens keep their layout. */
+  /* Landing: compact create block + editorial feed. Shell and inner screens untouched. */
   .top{
     --header-gutter:clamp(18px,4.7vw,86px);
     position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
@@ -250,11 +250,6 @@
     padding:var(--safe-top) 18px 0;
     background:linear-gradient(180deg,#030303 30%,rgba(3,3,3,.9) 76%,rgba(3,3,3,0));
     color:#e5e5e5;font-family:Inter,system-ui,sans-serif;
-  }
-  .app:has(#scr-editor.on #ed-upload:not(.hidden)) > .top{
-    width:100vw;margin-inline:calc(50% - 50vw);padding-inline:var(--header-gutter);
-    background:linear-gradient(180deg,rgba(3,3,3,.85),rgba(3,3,3,.48));
-    border-bottom:1px solid rgba(255,255,255,.09);
   }
   .top .brand,.top .chip,.top .top-right{display:flex;align-items:center;gap:8px}
   .top .brand,.top .chip{min-height:36px;border:1px solid rgba(255,255,255,.13);border-radius:999px;background:rgba(3,3,3,.44)}
@@ -266,77 +261,10 @@
   .top .chip b{font-weight:500;color:#fff}
   .top #top-profile{width:36px;height:36px;border:1px solid #fff;border-radius:50%;background:#fafafa;color:#111;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
   .top button:focus-visible,#ed-upload :is(button,label):focus-within{outline:2px solid #5ae1c2;outline-offset:3px}
-
-  #ed-upload{
-    --hero-gutter:clamp(18px,4.7vw,86px);
-    position:relative;isolation:isolate;width:100vw;margin-inline:calc(50% - 50vw);
-    min-height:calc(100vh - 180px - var(--safe-top) - var(--safe-bottom));
-    min-height:calc(100svh - 180px - var(--safe-top) - var(--safe-bottom));
-    display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
-    padding:clamp(20px,4vh,48px) var(--hero-gutter) 18px;
-    color:#e5e5e5;background:#030303;font-family:Inter,system-ui,sans-serif;
-  }
-  #ed-upload .kleos-portrait{
-    position:absolute;z-index:-1;inset:calc(-68px - var(--safe-top)) 0 0;
-    overflow:hidden;pointer-events:none;
-  }
-  #ed-upload .kleos-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:55% 12%;transform:translateX(-6%)}
-  #ed-upload .kleos-portrait::after{
-    content:"";position:absolute;inset:0;
-    background:linear-gradient(0deg,#030303 0%,rgba(3,3,3,.84) 9%,transparent 55%),
-               linear-gradient(90deg,#030303 0%,rgba(3,3,3,.3) 34%,transparent 75%);
-  }
-  #ed-upload .kleos-eyebrow{
-    display:flex;align-items:center;gap:9px;margin:0 0 clamp(16px,2.4vh,30px);
-    font:500 10px/1.4 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#b7c8c3;
-  }
-  #ed-upload .kleos-eyebrow::before{content:"";width:5px;height:5px;border-radius:50%;background:#5ae1c2;box-shadow:0 0 9px rgba(90,225,194,.58)}
-  #ed-upload .kleos-title{
-    display:flex;flex-direction:column;align-items:flex-start;margin:0;color:#a6a6a6;font-family:Manrope,Inter,sans-serif;font-weight:500;
-    font-size:clamp(32px,12vw,220px);font-size:clamp(32px,min(12vw,17svh),220px);
-    line-height:.85;letter-spacing:-.073em;
-  }
-  #ed-upload .kleos-title span{display:block;width:max-content;padding:.15em .12em .095em 0;margin-block:-.15em -.095em;white-space:nowrap}
-  #ed-upload .kleos-title span:nth-child(2){margin-inline-start:.82em}
-  @supports ((background-clip:text) or (-webkit-background-clip:text)){
-    #ed-upload .kleos-title span{
-      background-image:linear-gradient(115deg,#a6a6a6 40%,#fff 50%,#a6a6a6 60%);
-      background-size:200% auto;background-position:160% 50%;background-clip:text;-webkit-background-clip:text;color:transparent;
-      animation:light-scan 5s linear infinite;
-    }
-  }
-  @keyframes light-scan{from{background-position:160% 50%}to{background-position:-60% 50%}}
-  #ed-upload .kleos-intro{max-width:39ch;margin:clamp(22px,3.8vh,38px) 0 0;font-size:clamp(13px,1.1vw,16px);line-height:1.55}
-  #ed-upload .kleos-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:clamp(18px,3vh,29px)}
-  #ed-upload .kleos-action{
-    position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;
-    padding:0 13px;border:1px solid rgba(255,255,255,.23);border-radius:6px;cursor:pointer;
-    background:rgba(3,3,3,.52);color:#e5e5e5;font:600 12px/1.2 Inter,system-ui,sans-serif;
-    transition:background-color .2s,border-color .2s;
-  }
-  #ed-upload .kleos-action.primary{background:#fff;border-color:#fff;color:#111}
-  #ed-upload .kleos-action.primary:hover{background:#dedede;border-color:#dedede}
-  #ed-upload .kleos-action.secondary:hover{background:#1b1b1b;border-color:#797979}
-  #ed-upload .kleos-action svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-  #ed-upload #file{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-  #ed-upload .kleos-spec{margin:11px 0 0;color:#a4a4a4;font:400 9px/1.55 'JetBrains Mono',monospace;letter-spacing:.025em}
-  #ed-upload #up-progress{width:min(100%,360px);margin-top:7px}
-  @media(max-width:600px){
-    #ed-upload{justify-content:flex-end;padding-bottom:clamp(18px,5svh,48px)}
-    #ed-upload .kleos-portrait img{object-position:80% 10%;transform:none}
-    #ed-upload .kleos-portrait::after{
-      background:linear-gradient(0deg,#030303 0%,#030303 10%,rgba(3,3,3,.78) 30%,transparent 72%),
-                 linear-gradient(90deg,rgba(3,3,3,.58),transparent 81%);
-    }
-    #ed-upload .kleos-title{letter-spacing:-.065em}
-    #ed-upload .kleos-title span:nth-child(2){margin-inline-start:.69em}
-    #ed-upload .kleos-intro{max-width:35ch}
-  }
-  @media(max-width:350px){#ed-upload .kleos-actions{gap:6px}#ed-upload .kleos-action{padding-inline:8px;font-size:11px}}
-  @media(prefers-reduced-motion:reduce){#ed-upload .kleos-title span{animation:none;background-position:16% 50%}#ed-upload .kleos-action{transition:none}}
 </style>
 <link rel="stylesheet" href="./studio.css?v=fs-b18b7a4">
 <link rel="stylesheet" href="./dock.css?v=fs-b18b7a4">
+<link rel="stylesheet" href="./feed.css?v=ex-20261231">
 <script src="./dock.js?v=fs-b18b7a4" defer></script>
 <style>
   /* Telegram safe area (JS vars) must also clear studio.css paddings. */
@@ -359,25 +287,107 @@
   <main>
     <section class="screen on" id="scr-editor">
       <div id="ed-upload">
-        <div class="kleos-portrait" aria-hidden="true">
-          <img src="./hero.webp?v=fs-b18b7a4" width="1672" height="941" alt="" fetchpriority="high">
+        <div class="hero-create">
+          <div class="hc-head">
+            <h1 class="hc-title">Создать ролик</h1>
+            <span class="hc-note">речь → три сценария → субтитры</span>
+          </div>
+          <div class="kleos-actions">
+            <label class="kleos-action primary" for="file">
+              Выбрать видео
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9m-4-4 4 4-4 4"/></svg>
+              <input type="file" id="file" accept="video/*,.mov,.mkv,.webm">
+            </label>
+            <button type="button" class="kleos-action secondary" id="btn-chat">В чат бота</button>
+          </div>
+          <p class="kleos-spec">MP4 · MOV · MKV · WEBM · до 180 МБ · до 5 минут</p>
+          <div id="up-progress" class="hidden">
+            <div class="bar"><i id="up-bar" style="width:0%"></i></div>
+            <div class="meta" id="up-text">Загружаю…</div>
+          </div>
         </div>
-        <p class="kleos-eyebrow">Видеостудия</p>
-        <h1 class="kleos-title"><span>МОНТАЖ</span> <span>ПО ТВОЕЙ</span> <span>РЕЧИ</span></h1>
-        <p class="kleos-intro">KLEOS распознает речь и&nbsp;предложит три сценария. Выбери один — получишь ролик с&nbsp;субтитрами.</p>
-        <div class="kleos-actions">
-          <label class="kleos-action primary" for="file">
-            Выбрать видео
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9m-4-4 4 4-4 4"/></svg>
-            <input type="file" id="file" accept="video/*,.mov,.mkv,.webm">
-          </label>
-          <button type="button" class="kleos-action secondary" id="btn-chat">Отправить в чат бота</button>
-        </div>
-        <p class="kleos-spec">MP4 · MOV · MKV · WEBM · до 180 МБ · до 5 минут</p>
-        <div id="up-progress" class="hidden">
-          <div class="bar"><i id="up-bar" style="width:0%"></i></div>
-          <div class="meta" id="up-text">Загружаю…</div>
-        </div>
+        <section class="ex" id="examples" aria-label="Примеры форматов">
+          <div class="ex-head">
+            <h2 class="ex-h">Примеры</h2>
+            <span class="ex-hint">До → После · листай</span>
+          </div>
+          <div class="ex-rail" id="ex-rail" role="list">
+            <button type="button" class="ex-card" role="listitem" data-ex="expert" aria-haspopup="dialog">
+              <span class="ex-kick">Экспертный · пример</span>
+              <b class="ex-t">Три ошибки в первом кадре</b>
+              <span class="ex-cta">Смотреть «До → После»</span>
+            </button>
+            <button type="button" class="ex-card" role="listitem" data-ex="story" aria-haspopup="dialog">
+              <span class="ex-kick">История · пример</span>
+              <b class="ex-t">Как я переснял один дубль, а не весь ролик</b>
+              <span class="ex-cta">Смотреть «До → После»</span>
+            </button>
+            <button type="button" class="ex-card" role="listitem" data-ex="review" aria-haspopup="dialog">
+              <span class="ex-kick">Обзор · пример</span>
+              <b class="ex-t">Что реально умеет KLEOS за 60 секунд</b>
+              <span class="ex-cta">Смотреть «До → После»</span>
+            </button>
+          </div>
+        </section>
+        <section class="feed" id="feed" aria-label="Рекомендации">
+          <div class="fd-head">
+            <h2 class="fd-h">Рекомендации</h2>
+            <div class="fd-filters" role="tablist" aria-label="Темы рекомендаций">
+              <button type="button" role="tab" aria-selected="true" class="on" data-filter="all">Все</button>
+              <button type="button" role="tab" aria-selected="false" data-filter="shoot">Съёмка</button>
+              <button type="button" role="tab" aria-selected="false" data-filter="edit">Монтаж</button>
+              <button type="button" role="tab" aria-selected="false" data-filter="subs">Субтитры</button>
+            </div>
+          </div>
+          <div class="fd-list" id="fd-list">
+          <article class="fd-card" data-cat="shoot">
+            <div class="fd-top"><span class="fd-tag">Первые секунды</span></div>
+            <h3 class="fd-t">Не начинай с «Привет, сегодня расскажу»</h3>
+            <details class="fd-d" open><summary><span class="fd-sum-t">Практика</span><span class="fd-sum-i" aria-hidden="true"></span></summary><div class="fd-body">Первые 3 секунды решают, останется ли зритель. Начни с утверждения, цифры или вопроса, который заставляет досмотреть: «Три ошибки в talking-head, из-за которых вас пролистывают». Убери приветствие и рассказ о себе — они уходят в конец или вырезаются. Запиши два варианта первого предложения и выбери то, что понятно без контекста.</div></details>
+          </article>
+          <article class="fd-card" data-cat="shoot">
+            <div class="fd-top"><span class="fd-tag">Съёмка</span></div>
+            <h3 class="fd-t">Камера на уровне глаз</h3>
+            <details class="fd-d"><summary><span class="fd-sum-t">Практика</span><span class="fd-sum-i" aria-hidden="true"></span></summary><div class="fd-body">Поставь телефон штативом на уровне глаз, а не смотрит снизу в лицо. Достаточно окна спереди-сбоку: не вставай спиной к окну, иначе лицо станет тёмным, а фон — пересвеченным. Снимай вертикально 1080x1920, если ролик пойдёт в шортсы; горизонт не наклоняй. Проверь кадр до записи: макушка не обрезана, над головой немного воздуха.</div></details>
+          </article>
+          <article class="fd-card" data-cat="edit">
+            <div class="fd-top"><span class="fd-tag">Монтаж</span></div>
+            <h3 class="fd-t">Режь паузы и повторы</h3>
+            <details class="fd-d"><summary><span class="fd-sum-t">Практика</span><span class="fd-sum-i" aria-hidden="true"></span></summary><div class="fd-body">При монтаже talking-head не бойся вырезать все «э-э», вдохи и повторы фраз. Оставляй короткую паузу только там, где ставишь смысловую точку. Если фраза «поплыла» — переснимай один абзац, а не весь дубль: склей кадр и дальше продолжай. В KLEOS для этого достаточно вычеркнуть лишние фразы в списке перед рендером.</div></details>
+          </article>
+          <article class="fd-card" data-cat="subs">
+            <div class="fd-top"><span class="fd-tag">Субтитры</span></div>
+            <h3 class="fd-t">Субтитры: 2–5 слов в строке</h3>
+            <details class="fd-d"><summary><span class="fd-sum-t">Практика</span><span class="fd-sum-i" aria-hidden="true"></span></summary><div class="fd-body">Короткая строка читается мгновенно. Не превращай субтитры в абзац: дели на фразы по смыслу и паузам речи. Контраст важнее цвета — белый текст с тонкой тёмной обводкой читается на любом фоне. В KLEOS фразы показываются синхронно с речью, а режим «По словам» подходит, если хочешь акцент на каждом слове.</div></details>
+          </article>
+          <article class="fd-card" data-cat="subs">
+            <div class="fd-top"><span class="fd-tag">Субтитры</span></div>
+            <h3 class="fd-t">Проверь субтитры на телефоне</h3>
+            <details class="fd-d"><summary><span class="fd-sum-t">Практика</span><span class="fd-sum-i" aria-hidden="true"></span></summary><div class="fd-body">Перед публикацией посмотри ролик на телефоне при дневном свете и на минимальной яркости. Если строка читается за секунду — ок; если приходится вглядываться, увеличь кегль или разбей фразу. Заодно проверь имена, термины и цифры: распознавание речи часто путает похожие слова, и поправить их дешевле до рендера, чем после публикации.</div></details>
+          </article>
+          <article class="fd-card" data-cat="edit">
+            <div class="fd-top"><span class="fd-tag">Сценарий</span></div>
+            <h3 class="fd-t">Проверь сценарий до съёмки</h3>
+            <details class="fd-d"><summary><span class="fd-sum-t">Практика</span><span class="fd-sum-i" aria-hidden="true"></span></summary><div class="fd-body">Напиши тезис ролика одной строкой: что зритель узнает или сделает после просмотра. Под него — 3–4 пункта, по одному предложению каждый. Если пункт не работает на тезис — убирай. Прочитай вслух с таймером: 130–150 слов в минуту. Если не укладываешься в 60 секунд, режь текст, а не темп.</div></details>
+          </article>
+          <article class="fd-card" data-cat="shoot">
+            <div class="fd-top"><span class="fd-tag">Кадрирование</span></div>
+            <h3 class="fd-t">Кадрируй вертикаль 9:16</h3>
+            <details class="fd-d"><summary><span class="fd-sum-t">Практика</span><span class="fd-sum-i" aria-hidden="true"></span></summary><div class="fd-body">Снимай в 9:16 сразу или оставляй запас по центру кадра, если материал 16:9. В вертикали смотри, чтобы лицо было в верхней трети, а глаза — примерно на уровне 40% высоты кадра. На площадке держи руки выше подбородка и не разводи их за края. В KLEOS можно включить зум в настройках, чтобы плотнее кадрировать говорящего без пересъёмки.</div></details>
+          </article>
+          <article class="fd-card" data-cat="edit">
+            <div class="fd-top"><span class="fd-tag">Монтаж</span></div>
+            <h3 class="fd-t">Один дубль — одно действие</h3>
+            <details class="fd-d"><summary><span class="fd-sum-t">Практика</span><span class="fd-sum-i" aria-hidden="true"></span></summary><div class="fd-body">Не пытайся уместить в один абзац мысль, вопрос и пример. Каждое действие — отдельный кусок: его проще переснять и перерезать на монтаже. Веди себя так, будто зритель смотрит 1 на 1, и не читай с экрана — телесуфлёр держи как опору, произноси своими словами.</div></details>
+          </article>
+          </div>
+          <div class="fc-end">
+            <p class="fc-end-t">Готовы записать свой talking-head?</p>
+            <label class="kleos-action primary" for="file">Начать монтаж
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9m-4-4 4 4-4 4"/></svg>
+            </label>
+          </div>
+        </section>
       </div>
       <div id="ed-job" class="hidden">
         <div class="card glass">
@@ -637,6 +647,39 @@
   <div class="toast" id="toast"></div>
 </div>
 
+<div class="ex-modal hidden" id="ex-modal" role="dialog" aria-modal="true" aria-labelledby="ex-m-title">
+  <div class="ex-sheet" role="document">
+    <div class="ex-sheet-head">
+      <div class="ex-sheet-t">
+        <span class="ex-kick" id="ex-m-kick"></span>
+        <h2 class="ex-m-title" id="ex-m-title"></h2>
+      </div>
+      <button type="button" class="ex-close" id="ex-close" aria-label="Закрыть пример">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg>
+      </button>
+    </div>
+    <p class="ex-note" id="ex-m-note"></p>
+    <div class="ex-flow">
+      <div class="ex-step">
+        <div class="ex-step-t">До · исходная речь</div>
+        <p id="ex-m-before"></p>
+      </div>
+      <div class="ex-arrow" aria-hidden="true">→</div>
+      <div class="ex-step ex-step-after">
+        <div class="ex-step-t">После · монтаж</div>
+        <p id="ex-m-after"></p>
+      </div>
+    </div>
+    <div class="ex-demo" id="ex-m-demo" hidden>
+      <div class="ex-step-t">Локальный демо-артефакт</div>
+      <p class="ex-demo-note">Черновая озвучка (espeak-ng) и SRT-нарезка сделаны локально для примера. Это не результат движка KLEOS.</p>
+      <audio id="ex-m-audio" controls preload="none" src="./demo/example-before.wav"></audio>
+      <pre class="ex-srt" id="ex-m-srt"></pre>
+    </div>
+    <p class="ex-foot">Пример сценария, а не готовый ролик. KLEOS собирает сценарии из вашей загруженной речи.</p>
+  </div>
+</div>
+
 <script>
 const API = "https://217-60-35-111.sslip.io";
 const tg = window.Telegram?.WebApp;
@@ -798,11 +841,23 @@ function upload(file){
   };
   xhr.send(fd);
 }
-$("file").addEventListener("change", e => {
+function onPick(e){
   const f = e.target.files[0]; if (!f) return;
   if (f.size > 180*1024*1024){ toast("Файл больше 180 МБ"); e.target.value=""; return; }
   upload(f);
-});
+}
+$("file").addEventListener("change", onPick);
+(function initFeed(){
+  const list = $("fd-list"); if (!list) return;
+  const cards = qsa(".fd-card", list);
+  const btns = qsa("[data-filter]");
+  btns.forEach(b => b.addEventListener("click", () => {
+    const f = b.dataset.filter;
+    btns.forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", on ? "true" : "false"); });
+    cards.forEach(c => { c.hidden = !(f === "all" || c.dataset.cat === f); });
+    haptic();
+  }));
+})();
 
 async function startPoll(){
   clearInterval(state.poll); clearInterval(state.renderPoll);
@@ -1284,6 +1339,76 @@ $("render-btn").onclick = doRender;
   } else {
     showEd("upload");
   }
+})();
+
+(function initExamples(){
+  const modal = document.getElementById("ex-modal");
+  const rail = document.getElementById("ex-rail");
+  if (!modal || !rail) return;
+  const SRT = "1\n00:00:00,000 --> 00:00:03,400\nТри ошибки в первом кадре.\n\n2\n00:00:03,600 --> 00:00:06,900\nПриветствие — вырежи или перенеси в конец.\n\n3\n00:00:07,100 --> 00:00:09,300\nНачни с утверждения, а не с «сейчас будет полезно».";
+  const EX = {
+    expert: {
+      kick: "Экспертный · пример",
+      title: "Три ошибки в первом кадре",
+      note: "Формат: один тезис и три коротких пункта. Слева — сырая речь, справа — сжатый сценарий.",
+      before: "«Э-э, привет. Сегодня я расскажу, как снимать видео. Ну, в общем, самое главное — не начинать с приветствия. Ещё ошибка — говорить “сейчас будет полезно”. И третья — не смотреть в камеру.»",
+      after: "«Три ошибки в первом кадре. Первая — приветствие: его вырезают. Вторая — “сейчас будет полезно”: это обещание вместо мысли. Третья — взгляд мимо камеры. Начни с утверждения: “Три ошибки, из-за которых вас пролистывают”.»",
+      demo: true
+    },
+    story: {
+      kick: "История · пример",
+      title: "Как я переснял один дубль, а не весь ролик",
+      note: "Формат: сбой → что сделал → вывод. Одна конкретная ситуация вместо общих советов.",
+      before: "«Так… ну, давайте ещё раз. В общем, я записал весь ролик, посмотрел и понял, что на середине сбился. Я сначала хотел переснимать всё, потом подумал: зачем? Переснял только этот абзац, склеил — и всё.»",
+      after: "«Я записал ролик и сбился на середине. Хотел переснимать всё. Переснял один абзац, склеил — и ролик готов. Вывод: переснимай сбойный кусок, а не весь дубль.»",
+      demo: false
+    },
+    review: {
+      kick: "Обзор · пример",
+      title: "Что реально умеет KLEOS за 60 секунд",
+      note: "Формат: что на входе → что на выходе → чего не делает. Без обещаний лишнего.",
+      before: "«Загружаешь видео, он распознаёт речь, даёт три сценария. Выбираешь, и он режет по смыслу и ставит субтитры. Только это не волшебство: исходник должен быть внятным.»",
+      after: "«KLEOS: загрузил видео → распознал речь → три сценария → выбрал → монтаж с субтитрами. Он не исправит невнятный исходник и не снимет за вас — это монтаж по вашей речи.»",
+      demo: false
+    }
+  };
+  const $m = id => document.getElementById(id);
+  let lastFocus = null;
+  function openEx(key, from){
+    const d = EX[key]; if (!d) return;
+    lastFocus = from || document.activeElement;
+    $m("ex-m-kick").textContent = d.kick;
+    $m("ex-m-title").textContent = d.title;
+    $m("ex-m-note").textContent = d.note;
+    $m("ex-m-before").textContent = d.before;
+    $m("ex-m-after").textContent = d.after;
+    const demo = $m("ex-m-demo");
+    demo.hidden = !d.demo;
+    if (d.demo) $m("ex-m-srt").textContent = SRT;
+    const au = $m("ex-m-audio");
+    if (au) { try { au.pause(); au.currentTime = 0; } catch(e){} }
+    modal.classList.remove("hidden");
+    document.documentElement.style.overflow = "hidden";
+    $m("ex-close").focus({ preventScroll: true });
+    if (window.Telegram?.WebApp?.HapticFeedback) { try { tg?.HapticFeedback?.impactOccurred?.("light"); } catch(e){} }
+  }
+  function closeEx(){
+    if (modal.classList.contains("hidden")) return;
+    modal.classList.add("hidden");
+    document.documentElement.style.overflow = "";
+    const au = $m("ex-m-audio");
+    if (au) { try { au.pause(); } catch(e){} }
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+  }
+  rail.addEventListener("click", e => {
+    const c = e.target.closest(".ex-card");
+    if (c) openEx(c.dataset.ex, c);
+  });
+  $m("ex-close").addEventListener("click", closeEx);
+  modal.addEventListener("click", e => { if (e.target === modal) closeEx(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !modal.classList.contains("hidden")) closeEx();
+  });
 })();
 </script>
 </body>
