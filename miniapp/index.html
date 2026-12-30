@@ -22,6 +22,9 @@
     --line:rgba(255,255,255,.13); --line-2:rgba(255,255,255,.07);
     --glass:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.035));
     --r:24px;
+    --tg-safe-top:0px; --tg-safe-bottom:0px;
+    --safe-top:max(env(safe-area-inset-top,0px), var(--tg-safe-top,0px));
+    --safe-bottom:max(env(safe-area-inset-bottom,0px), var(--tg-safe-bottom,0px));
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:#030303;color:var(--ink);
@@ -31,7 +34,7 @@
   button,input,select,textarea{font:inherit;color:inherit}
   button{cursor:pointer;border:0;background:none}
   .app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative}
-  main{flex:1;padding:4px 18px calc(104px + env(safe-area-inset-bottom));position:relative}
+  main{flex:1;padding:4px 18px calc(104px + var(--safe-bottom));position:relative}
   .screen{display:none}
   .screen.on{display:block;animation:screenIn .34s cubic-bezier(.2,.8,.2,1)}
   @keyframes screenIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
@@ -78,7 +81,7 @@
   .err{color:#f0a08a;font-size:12.5px}
   /* ---- dock ---- */
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;
-    padding:0 0 env(safe-area-inset-bottom);pointer-events:none}
+    padding:0 0 var(--safe-bottom);pointer-events:none}
   .tabs-in{pointer-events:auto;display:flex;gap:3px;margin:0 14px 12px;padding:6px;border-radius:30px;
     background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05));
     border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);
@@ -231,7 +234,7 @@
   .pkg .pk-price s{display:block;font-size:11.5px;color:var(--dim)}
   .pkg .pk-tag{position:absolute;top:-9px;right:16px;padding:3px 9px;border-radius:999px;background:linear-gradient(180deg,#eeeeee,#d5d5d5);
     color:var(--amber-ink);font-size:10px;font-weight:800;letter-spacing:.05em;box-shadow:0 4px 10px -3px rgba(209,209,209,.7)}
-  .toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+  .toast{position:fixed;left:50%;bottom:calc(104px + var(--safe-bottom));transform:translate(-50%,14px);
     background:rgba(26,26,26,.82);border:1px solid var(--line);color:var(--ink);padding:12px 17px;border-radius:16px;
     font-size:13.5px;font-weight:600;max-width:calc(100vw - 40px);text-align:center;opacity:0;pointer-events:none;
     transition:opacity .22s ease,transform .22s ease;z-index:60;backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
@@ -243,8 +246,8 @@
   .top{
     --header-gutter:clamp(18px,4.7vw,86px);
     position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
-    block-size:calc(64px + env(safe-area-inset-top,0px));
-    padding:env(safe-area-inset-top,0px) 18px 0;
+    block-size:calc(64px + var(--safe-top));
+    padding:var(--safe-top) 18px 0;
     background:linear-gradient(180deg,#030303 30%,rgba(3,3,3,.9) 76%,rgba(3,3,3,0));
     color:#e5e5e5;font-family:Inter,system-ui,sans-serif;
   }
@@ -267,14 +270,14 @@
   #ed-upload{
     --hero-gutter:clamp(18px,4.7vw,86px);
     position:relative;isolation:isolate;width:100vw;margin-inline:calc(50% - 50vw);
-    min-height:calc(100vh - 180px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
-    min-height:calc(100svh - 180px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    min-height:calc(100vh - 180px - var(--safe-top) - var(--safe-bottom));
+    min-height:calc(100svh - 180px - var(--safe-top) - var(--safe-bottom));
     display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
     padding:clamp(20px,4vh,48px) var(--hero-gutter) 18px;
     color:#e5e5e5;background:#030303;font-family:Inter,system-ui,sans-serif;
   }
   #ed-upload .kleos-portrait{
-    position:absolute;z-index:-1;inset:calc(-68px - env(safe-area-inset-top,0px)) 0 0;
+    position:absolute;z-index:-1;inset:calc(-68px - var(--safe-top)) 0 0;
     overflow:hidden;pointer-events:none;
   }
   #ed-upload .kleos-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:55% 12%;transform:translateX(-6%)}
@@ -332,9 +335,14 @@
   @media(max-width:350px){#ed-upload .kleos-actions{gap:6px}#ed-upload .kleos-action{padding-inline:8px;font-size:11px}}
   @media(prefers-reduced-motion:reduce){#ed-upload .kleos-title span{animation:none;background-position:16% 50%}#ed-upload .kleos-action{transition:none}}
 </style>
-<link rel="stylesheet" href="./studio.css">
-<link rel="stylesheet" href="./dock.css">
-<script src="./dock.js" defer></script>
+<link rel="stylesheet" href="./studio.css?v=fs-b18b7a4">
+<link rel="stylesheet" href="./dock.css?v=fs-b18b7a4">
+<script src="./dock.js?v=fs-b18b7a4" defer></script>
+<style>
+  /* Telegram safe area (JS vars) must also clear studio.css paddings. */
+  main{padding-bottom:calc(112px + var(--safe-bottom))}
+  #toast{bottom:calc(112px + var(--safe-bottom))}
+</style>
 </head>
 <body>
 <div class="app">
@@ -352,7 +360,7 @@
     <section class="screen on" id="scr-editor">
       <div id="ed-upload">
         <div class="kleos-portrait" aria-hidden="true">
-          <img src="./hero.webp" width="1672" height="941" alt="" fetchpriority="high">
+          <img src="./hero.webp?v=fs-b18b7a4" width="1672" height="941" alt="" fetchpriority="high">
         </div>
         <p class="kleos-eyebrow">Видеостудия</p>
         <h1 class="kleos-title"><span>МОНТАЖ</span> <span>ПО ТВОЕЙ</span> <span>РЕЧИ</span></h1>
@@ -632,7 +640,48 @@
 <script>
 const API = "https://217-60-35-111.sslip.io";
 const tg = window.Telegram?.WebApp;
-tg?.ready(); tg?.expand();
+tg?.ready?.();
+(function initTelegram(){
+  if (!tg) return;
+  const root = document.documentElement;
+  const versionAtLeast = v => {
+    if (typeof tg.isVersionAtLeast === "function") { try { return !!tg.isVersionAtLeast(v); } catch (_) { return false; } }
+    const a = String(tg.version || "0").split(".").map(n => parseInt(n, 10) || 0);
+    const b = String(v).split(".").map(n => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(a.length, b.length); i++){
+      if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+    }
+    return true;
+  };
+  const expand = () => { try { tg.expand?.(); } catch (_) {} };
+  // Bot API 8.0+: native fullscreen, expand() only as fallback.
+  if (versionAtLeast("8.0") && typeof tg.requestFullscreen === "function") {
+    let fellBack = false;
+    const fallback = () => { if (fellBack) return; fellBack = true; expand(); };
+    try { tg.onEvent?.("fullscreenFailed", fallback); } catch (_) {}
+    try {
+      const res = tg.requestFullscreen();
+      if (res && typeof res.then === "function") res.then(() => {}, fallback);
+    } catch (_) { fallback(); }
+  } else {
+    expand();
+  }
+  // Bot API 7.7+: keep vertical swipes from collapsing the Mini App.
+  if (versionAtLeast("7.7") && typeof tg.disableVerticalSwipes === "function") {
+    try { tg.disableVerticalSwipes(); } catch (_) {}
+  }
+  // Safe areas: device inset + Telegram UI inset, kept live via events.
+  const px = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
+  const applySafeArea = () => {
+    const sa = tg.safeAreaInset || {}, ca = tg.contentSafeAreaInset || {};
+    root.style.setProperty("--tg-safe-top", (px(sa.top) + px(ca.top)) + "px");
+    root.style.setProperty("--tg-safe-bottom", (px(sa.bottom) + px(ca.bottom)) + "px");
+  };
+  applySafeArea();
+  for (const ev of ["safeAreaChanged", "contentSafeAreaChanged", "fullscreenChanged", "viewportChanged"]) {
+    try { tg.onEvent?.(ev, applySafeArea); } catch (_) {}
+  }
+})();
 for (const setColor of ["setHeaderColor", "setBackgroundColor", "setBottomBarColor"]){
   try { tg?.[setColor]?.("#030303"); } catch (_) {}
 }
