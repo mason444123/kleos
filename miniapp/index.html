@@ -2,110 +2,503 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Κλέος</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>KLEOS</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
-    --bg:#101113; --ink:#F4F1EA; --mut:#9a958a; --amber:#E9B872;
-    --glass:rgba(255,255,255,.06); --hair:rgba(255,255,255,.10);
+    --bg:#101113; --ink:#F4F1EA; --mut:#9a958a; --dim:#6f6b63;
+    --amber:#E9B872; --amber-ink:#1a1408; --line:rgba(255,255,255,.10);
+    --glass:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
     --r:22px;
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    -webkit-font-smoothing:antialiased}
-  body{min-height:100dvh;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
-  .wrap{max-width:480px;margin:0 auto}
-  h1{font-weight:700;font-size:22px;letter-spacing:.02em;margin:6px 0 2px}
-  .sub{color:var(--mut);font-size:14px;line-height:1.45;margin:0 0 18px}
-  .glass{
-    background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
-    border:1px solid var(--hair); border-radius:var(--r);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 12px 32px rgba(0,0,0,.35);
-    backdrop-filter:blur(16px) saturate(150%); -webkit-backdrop-filter:blur(16px) saturate(150%);
-  }
+    -webkit-font-smoothing:antialiased;overscroll-behavior:none}
+  body{min-height:100dvh}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  .app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px;position:sticky;top:0;z-index:20;
+    background:linear-gradient(180deg,var(--bg) 70%,rgba(16,17,19,0));}
+  .brand{display:flex;align-items:center;gap:9px}
+  .logo{width:30px;height:30px;border-radius:9px;background:var(--amber);color:var(--amber-ink);
+    display:grid;place-items:center;font-weight:800;font-size:16px;letter-spacing:-.02em}
+  .brand b{font-size:18px;letter-spacing:.14em;font-weight:700}
+  .chip{padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--glass);
+    font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px}
+  .chip b{color:var(--amber);font-weight:700}
+  .top-right{display:flex;gap:8px;align-items:center}
+  main{flex:1;padding:4px 18px calc(96px + env(safe-area-inset-bottom));position:relative}
+  .screen{display:none;animation:fade .18s ease}
+  .screen.on{display:block}
+  @keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .glass{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 14px 36px rgba(0,0,0,.38);
+    backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
     .glass{background:rgba(255,255,255,.07)}
   }
-  .cta{display:block;width:100%;text-align:center;padding:16px;border:0;border-radius:18px;
-    background:var(--amber);color:#1a1408;font-size:16px;font-weight:700;cursor:pointer}
-  .cta:disabled{opacity:.45}
-  .ghost{display:block;width:100%;padding:12px;border:1px solid var(--hair);border-radius:14px;
-    background:var(--glass);color:var(--ink);font-size:14px;cursor:pointer}
+  h1{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:2px 0 4px}
+  .sub{color:var(--mut);font-size:13.5px;line-height:1.45;margin:0 0 14px}
+  .sec{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:20px 2px 9px;font-weight:600}
+  .mut{color:var(--mut)} .dim{color:var(--dim)} .amber{color:var(--amber)}
+  .card{padding:16px;margin:10px 0}
+  .cta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;text-align:center;
+    padding:16px;border:0;border-radius:18px;background:var(--amber);color:var(--amber-ink);
+    font-size:16px;font-weight:700;cursor:pointer;transition:transform .12s ease,opacity .12s ease}
+  .cta:active{transform:scale(.985)}
+  .cta:disabled{opacity:.42;transform:none}
+  .cta.sec-cta{background:var(--glass);color:var(--ink);border:1px solid var(--line);box-shadow:none;font-weight:600}
+  .ghost{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border:1px solid var(--line);
+    border-radius:14px;background:rgba(255,255,255,.035);color:var(--ink);font-size:14px;cursor:pointer}
+  .ghost:active{background:rgba(255,255,255,.07)}
+  .danger{color:#f0a08a}
   .row{display:flex;gap:10px}
-  .seg{display:flex;gap:6px;padding:5px;border-radius:999px}
-  .seg button{flex:1;border:0;border-radius:999px;padding:10px 4px;background:transparent;
-    color:var(--mut);font-size:13px;font-weight:600;cursor:pointer}
-  .seg button.on{background:rgba(233,184,114,.92);color:#1a1408}
-  .card{padding:16px;margin:12px 0}
-  .meta{color:var(--mut);font-size:12.5px}
-  .text{font-size:15px;line-height:1.5;white-space:pre-wrap}
-  .ph{padding:11px 12px;border-radius:14px;border:1px solid var(--hair);background:rgba(255,255,255,.03);
-    margin:8px 0;font-size:14px;line-height:1.45}
-  .ph.off{opacity:.38;text-decoration:line-through}
+  .row>*{flex:1}
+  .meta{color:var(--mut);font-size:12.5px;line-height:1.45}
+  .err{color:#f0a08a;font-size:12.5px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;
+    padding:0 0 env(safe-area-inset-bottom);pointer-events:none}
+  .tabs-in{pointer-events:auto;display:flex;gap:4px;margin:0 14px 12px;padding:5px;border-radius:26px;
+    background:rgba(24,26,29,.86);border:1px solid var(--line);backdrop-filter:blur(22px) saturate(160%);
+    -webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:0 12px 34px rgba(0,0,0,.5);width:min(452px,calc(100vw - 28px))}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 7px;border-radius:20px;
+    color:var(--dim);font-size:10.5px;font-weight:600;letter-spacing:.02em;transition:color .15s,background .15s}
+  .tab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tab.on{color:var(--ink);background:rgba(255,255,255,.07)}
+  .tab.on svg{stroke:var(--amber)}
+  .drop{display:block;border:1px dashed rgba(233,184,114,.45);border-radius:20px;padding:26px 16px;text-align:center;
+    background:radial-gradient(120% 90% at 50% 0%,rgba(233,184,114,.09),transparent 70%);margin:4px 0 10px;cursor:pointer}
+  .drop .ic{width:48px;height:48px;margin:0 auto 10px;border-radius:15px;background:rgba(233,184,114,.14);
+    display:grid;place-items:center;color:var(--amber)}
+  .drop b{display:block;font-size:15.5px;margin-bottom:4px}
   .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 6px}
-  .bar i{display:block;height:100%;background:var(--amber);border-radius:99px;transition:width .5s}
-  .err{color:#f0a08a}
+  .bar i{display:block;height:100%;background:var(--amber);border-radius:99px;transition:width .45s ease}
   .skl{height:14px;border-radius:7px;margin:8px 0;
     background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.13),rgba(255,255,255,.05));
     background-size:200% 100%;animation:sh 1.4s infinite}
   @keyframes sh{to{background-position:-200% 0}}
-  @media (prefers-reduced-motion:reduce){.skl{animation:none}.bar i{transition:none}}
-  video{width:100%;border-radius:18px;margin-top:12px;background:#000}
+  @media (prefers-reduced-motion:reduce){.skl{animation:none}.bar i{transition:none}.screen{animation:none}}
+  .phone{position:relative;width:100%;aspect-ratio:9/16;max-height:46vh;border-radius:22px;overflow:hidden;
+    background:#000;border:1px solid var(--line);margin:2px 0 12px}
+  .phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+  .ph-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:13px;
+    background:radial-gradient(circle at 50% 30%,#1d2024,#0c0d0f)}
+  .ovl{position:absolute;left:0;right:0;pointer-events:none;padding:0 8%;text-align:center}
+  .ovl.title{top:9%}
+  .ovl.sub{bottom:9%}
+  .ovl .t{display:inline-block;font-weight:800;line-height:1.1;letter-spacing:-.01em}
+  .ovl .s{display:inline-block;font-weight:700;line-height:1.18;padding:.12em .34em;border-radius:.3em}
+  .badge{position:absolute;top:10px;left:10px;padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.5);
+    backdrop-filter:blur(8px);font-size:11px;color:var(--ink);letter-spacing:.04em}
+  .tools{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+  .icon-btn{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:rgba(0,0,0,.5);
+    border:1px solid var(--line);color:var(--ink);backdrop-filter:blur(8px)}
+  .icon-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .seg{display:flex;gap:5px;padding:5px;border-radius:999px;margin:6px 0}
+  .seg button{flex:1;border:0;border-radius:999px;padding:10px 4px;background:transparent;
+    color:var(--mut);font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+  .seg button.on{background:rgba(233,184,114,.92);color:var(--amber-ink)}
+  .ph{padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);
+    margin:8px 0;font-size:14px;line-height:1.45;display:flex;gap:10px;align-items:flex-start}
+  .ph.off{opacity:.38}
+  .ph.off .ph-t{text-decoration:line-through}
+  .ph .tchk{flex:0 0 auto;width:22px;height:22px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;
+    background:rgba(233,184,114,.14);color:var(--amber);margin-top:1px}
+  .ph.off .tchk{background:transparent;color:var(--dim)}
+  .ph .tchk svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .ph-t{flex:1}
+  .list{border-radius:var(--r);overflow:hidden}
+  .li{display:flex;align-items:center;gap:12px;padding:14px 15px;border-bottom:1px solid rgba(255,255,255,.06)}
+  .li:last-child{border-bottom:0}
+  .li .ic{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.06);display:grid;place-items:center;
+    color:var(--ink);flex:0 0 auto}
+  .li .ic svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .li .txt{flex:1;min-width:0}
+  .li .txt b{display:block;font-size:14.5px;font-weight:600}
+  .li .txt span{display:block;font-size:12px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .li .chev{color:var(--dim);font-size:18px;line-height:1}
+  .li .val{color:var(--mut);font-size:13px}
+  .li.tappable:active{background:rgba(255,255,255,.045)}
+  .sheet-head{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+  .back{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--glass);
+    display:grid;place-items:center;color:var(--ink)}
+  .back svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .sheet-head b{font-size:17px;font-weight:700}
+  .tabs-mini{display:flex;gap:6px;overflow-x:auto;padding:2px 18px 8px;scrollbar-width:none;margin:0 -18px}
+  .tabs-mini::-webkit-scrollbar{display:none}
+  .tabs-mini button{flex:0 0 auto;padding:8px 13px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.03);color:var(--mut);font-size:13px;font-weight:600}
+  .tabs-mini button.on{background:rgba(233,184,114,.92);color:var(--amber-ink);border-color:transparent}
+  .pane{display:none;padding-top:4px}
+  .pane.on{display:block}
+  .fld{margin:12px 0}
+  .fld label{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mut);margin-bottom:7px}
+  .fld label b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  .inp{width:100%;padding:12px 13px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+    outline:none;font-size:14px}
+  .inp:focus{border-color:rgba(233,184,114,.6)}
+  input[type=range]{-webkit-appearance:none;width:100%;height:22px;background:transparent}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:rgba(255,255,255,.12)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+    background:var(--amber);margin-top:-8px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  .sw{position:relative;width:46px;height:28px;border-radius:99px;background:rgba(255,255,255,.12);transition:background .18s;flex:0 0 auto}
+  .sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#f3efe6;transition:transform .18s}
+  .sw.on{background:var(--amber)}
+  .sw.on:after{transform:translateX(18px);background:#fff}
+  .swrow{display:flex;align-items:center;gap:12px;padding:11px 0}
+  .swrow .txt{flex:1}
+  .swrow .txt b{display:block;font-size:14px;font-weight:600}
+  .swrow .txt span{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips button{padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);
+    color:var(--mut);font-size:13px;font-weight:600}
+  .chips button.on{background:rgba(233,184,114,.16);border-color:rgba(233,184,114,.6);color:var(--ink)}
+  .swatches{display:flex;gap:9px;flex-wrap:wrap}
+  .swatches button{width:30px;height:30px;border-radius:10px;border:2px solid transparent}
+  .swatches button.on{border-color:var(--amber);box-shadow:0 0 0 2px rgba(233,184,114,.25)}
+  .swatches input[type=color]{width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:none;padding:0}
+  .fontrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+  .fontrow::-webkit-scrollbar{display:none}
+  .fontrow button{flex:0 0 auto;padding:10px 13px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.03);
+    font-size:15px;min-width:96px;text-align:center}
+  .fontrow button small{display:block;font-size:10px;letter-spacing:.06em;color:var(--dim);margin-top:3px;font-family:-apple-system,sans-serif}
+  .fontrow button.on{border-color:rgba(233,184,114,.6);background:rgba(233,184,114,.12)}
+  .stat2{display:flex;gap:10px;margin:8px 0 14px}
+  .stat2 .box{flex:1;padding:13px 14px;border-radius:18px}
+  .stat2 .box b{display:block;font-size:22px;font-weight:700}
+  .stat2 .box span{font-size:12px;color:var(--mut)}
+  .vcard{display:flex;gap:12px;padding:12px;border-radius:18px;margin:9px 0;align-items:center}
+  .vcard .thumb{width:54px;height:78px;border-radius:12px;background:#000;overflow:hidden;flex:0 0 auto;position:relative}
+  .vcard .thumb video{width:100%;height:100%;object-fit:cover}
+  .vcard .thumb .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:11px;
+    background:radial-gradient(circle at 50% 30%,#1d2024,#0c0d0f)}
+  .vcard .inf{flex:1;min-width:0}
+  .vcard .inf b{display:block;font-size:14.5px;font-weight:600;margin-bottom:3px}
+  .vcard .inf span{display:block;font-size:12px;color:var(--mut)}
+  .st{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.04em;margin-top:6px}
+  .st.done{background:rgba(120,200,140,.16);color:#9fe0b0}
+  .st.err{background:rgba(240,160,138,.15);color:#f0a08a}
+  .st.run{background:rgba(233,184,114,.16);color:var(--amber)}
+  .emptybox{text-align:center;padding:32px 16px}
+  .emptybox .ic{width:54px;height:54px;margin:0 auto 12px;border-radius:18px;background:rgba(255,255,255,.05);
+    display:grid;place-items:center;color:var(--mut)}
+  .emptybox .ic svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .emptybox b{display:block;font-size:15.5px;margin-bottom:5px}
+  .emptybox p{font-size:13px;color:var(--mut);margin:0 0 16px;line-height:1.45}
+  .balcard{padding:18px;border-radius:22px;margin:6px 0 14px;position:relative;overflow:hidden}
+  .balcard:before{content:"";position:absolute;right:-40px;top:-60px;width:170px;height:170px;border-radius:50%;
+    background:radial-gradient(circle,rgba(233,184,114,.25),transparent 70%)}
+  .balcard .lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .balcard .num{font-size:40px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+  .balcard .num small{font-size:15px;font-weight:600;color:var(--mut);margin-left:4px}
+  .balcard .hint{font-size:12.5px;color:var(--mut)}
+  .pkg{padding:15px;border-radius:18px;margin:9px 0;display:flex;gap:12px;align-items:center;position:relative}
+  .pkg.on{border-color:rgba(233,184,114,.55);box-shadow:0 0 0 1px rgba(233,184,114,.28),0 14px 36px rgba(0,0,0,.38)}
+  .pkg .pk-name{font-size:15.5px;font-weight:700}
+  .pkg .pk-sub{font-size:12.5px;color:var(--mut);margin-top:3px}
+  .pkg .pk-price{margin-left:auto;text-align:right;flex:0 0 auto}
+  .pkg .pk-price b{display:block;font-size:17px;font-weight:800;color:var(--amber)}
+  .pkg .pk-price s{display:block;font-size:11.5px;color:var(--dim)}
+  .pkg .pk-tag{position:absolute;top:-9px;right:14px;padding:3px 8px;border-radius:999px;background:var(--amber);
+    color:var(--amber-ink);font-size:10px;font-weight:800;letter-spacing:.05em}
+  .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+    background:rgba(34,37,41,.96);border:1px solid var(--line);color:var(--ink);padding:11px 16px;border-radius:14px;
+    font-size:13.5px;max-width:calc(100vw - 40px);text-align:center;opacity:0;pointer-events:none;
+    transition:opacity .2s ease,transform .2s ease;z-index:60;backdrop-filter:blur(16px)}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
   .hidden{display:none!important}
-  .toggle{float:right;border:1px solid var(--hair);background:rgba(255,255,255,.06);color:var(--ink);
-    border-radius:99px;padding:4px 10px;font-size:12px;cursor:pointer}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Κλέος</h1>
-  <p class="sub">Загрузи разговорное видео — речь распознаю один раз,
-  предложу три сценария: короткий ~30 с, средний ~60 с и длинный.
-  Выбери, вычеркни лишние фразы, и я отрендерю выбранный с субтитрами.</p>
-
-  <div id="view-upload">
-    <label class="cta" id="pick-label" style="cursor:pointer">Выбрать видео
-      <input type="file" id="file" accept="video/*,.mov,.mkv,.webm" class="hidden">
-    </label>
-    <p class="meta" id="upload-meta" style="margin-top:10px">mp4 / mov / mkv / webm, до 180 МБ, до 5 минут речи.</p>
-    <div id="up-progress" class="hidden"><div class="bar"><i id="up-bar" style="width:0%"></i></div>
-      <div class="meta" id="up-text">Загружаю…</div></div>
-  </div>
-
-  <div id="view-job" class="hidden">
-    <div class="card glass">
-      <div id="job-stage" style="font-weight:700">В очереди</div>
-      <div class="bar"><i id="job-bar" style="width:4%"></i></div>
-      <div class="meta" id="job-meta"></div>
-      <div class="err" id="job-error"></div>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="logo">K</div><b>KLEOS</b></div>
+    <div class="top-right">
+      <button class="chip" id="chip-bal" data-go="balance">✦ <b id="chip-drives">0</b> заездов</button>
+      <button class="icon-btn" id="top-profile" data-go="profile" aria-label="Профиль" style="background:var(--glass);border-color:var(--line)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+      </button>
     </div>
-    <button class="ghost" id="new-job">Новое видео</button>
-  </div>
+  </header>
 
-  <div id="view-scripts" class="hidden">
-    <div class="seg glass" id="seg">
-      <button data-v="short">~30 с</button>
-      <button data-v="medium">~60 с</button>
-      <button data-v="long">Длинный</button>
-    </div>
-    <div class="card glass">
-      <div class="meta" id="scr-meta"></div>
-      <div class="text" id="scr-text" style="margin-top:8px"></div>
-    </div>
-    <div id="phrases"></div>
-    <button class="cta" id="render-btn" style="margin-top:14px">Рендер с субтитрами</button>
-    <p class="meta" id="render-eta" style="margin-top:8px"></p>
-    <video id="result" class="hidden" controls playsinline></video>
-    <a id="dl" class="ghost hidden" style="display:block;text-align:center;margin-top:10px;text-decoration:none" download>Скачать MP4</a>
-    <button class="ghost" id="back-btn" style="margin-top:10px">Новое видео</button>
-  </div>
+  <main>
+    <section class="screen on" id="scr-editor">
+      <h1>Монтаж</h1>
+      <p class="sub">Загрузи разговорное видео — распознаю речь один раз, предложу три сценария и отрендерю выбранный с субтитрами.</p>
+      <div id="ed-upload">
+        <label class="drop" for="file">
+          <div class="ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+          <b>Выбрать видео</b>
+          <span class="meta">MP4 · MOV · MKV · WEBM · до 180 МБ · до 5 минут</span>
+          <input type="file" id="file" accept="video/*,.mov,.mkv,.webm" class="hidden">
+        </label>
+        <div id="up-progress" class="hidden">
+          <div class="bar"><i id="up-bar" style="width:0%"></i></div>
+          <div class="meta" id="up-text">Загружаю…</div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="ghost" id="btn-chat">Отправить в чат бота</button>
+        </div>
+      </div>
+      <div id="ed-job" class="hidden">
+        <div class="card glass">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <div id="job-stage" style="font-weight:700;font-size:15px">В очереди</div>
+            <div class="meta" id="job-pct">0%</div>
+          </div>
+          <div class="bar"><i id="job-bar" style="width:4%"></i></div>
+          <div class="meta" id="job-meta"></div>
+          <div class="err" id="job-error"></div>
+        </div>
+        <button class="ghost" id="new-job">Новое видео</button>
+      </div>
+      <div id="ed-scripts" class="hidden">
+        <div class="phone">
+          <video id="src-video" playsinline muted loop preload="metadata"></video>
+          <div class="ph-empty" id="src-empty">Видео появится здесь</div>
+          <div class="ovl title hidden" id="ovl-title"><span class="t" id="ovl-title-t"></span></div>
+          <div class="ovl sub" id="ovl-sub"><span class="s" id="ovl-sub-t">Твоя речь превратится в субтитры</span></div>
+          <div class="badge" id="src-badge">Исходник</div>
+          <div class="tools">
+            <button class="icon-btn" id="btn-preview" aria-label="Воспроизвести">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <button class="icon-btn" id="btn-open-settings" aria-label="Настройки">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="seg glass" id="seg">
+          <button data-v="short">~30 с</button>
+          <button data-v="medium">~60 с</button>
+          <button data-v="long">Длинный</button>
+        </div>
+        <div class="card glass">
+          <div class="meta" id="scr-meta"></div>
+          <div class="text" id="scr-text" style="margin-top:8px;font-size:14.5px;line-height:1.5;white-space:pre-wrap"></div>
+        </div>
+        <div class="sec">Фразы — тап, чтобы вычеркнуть</div>
+        <div id="phrases"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="cta" id="render-btn" style="flex:2">Рендер с субтитрами</button>
+          <button class="cta sec-cta" id="btn-settings-2" style="flex:1">Стиль</button>
+        </div>
+        <p class="meta" id="render-eta" style="margin-top:8px"></p>
+        <div id="result-box" class="hidden" style="margin-top:14px">
+          <video id="result" controls playsinline style="width:100%;border-radius:18px;background:#000"></video>
+          <div class="row" style="margin-top:10px">
+            <a id="dl" class="ghost" download style="text-decoration:none">Скачать MP4</a>
+            <button class="ghost" id="btn-favorite">В избранное</button>
+          </div>
+        </div>
+        <button class="ghost" id="back-btn" style="margin-top:10px">Новое видео</button>
+      </div>
+      <div id="ed-loading" class="hidden">
+        <div class="skl" style="width:70%"></div><div class="skl"></div><div class="skl" style="width:85%"></div>
+        <div class="skl"></div><div class="skl" style="width:60%"></div>
+      </div>
+    </section>
 
-  <div id="view-loading" class="hidden">
-    <div class="skl" style="width:70%"></div><div class="skl"></div><div class="skl" style="width:85%"></div>
-    <div class="skl"></div><div class="skl" style="width:60%"></div>
-  </div>
+    <section class="screen" id="scr-settings">
+      <div class="sheet-head">
+        <button class="back" id="settings-back" aria-label="Назад">
+          <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <b>Настройки</b>
+      </div>
+      <div class="phone" id="pv-phone">
+        <video id="pv-video" playsinline muted loop preload="metadata"></video>
+        <div class="ph-empty" id="pv-empty">Превью кадра</div>
+        <div class="ovl title hidden" id="pv-title"><span class="t" id="pv-title-t"></span></div>
+        <div class="ovl sub" id="pv-sub"><span class="s" id="pv-sub-t">Так будут выглядеть субтитры</span></div>
+        <div class="badge" id="pv-badge">Превью</div>
+        <div class="tools">
+          <button class="icon-btn" id="pv-play" aria-label="Играть">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="tabs-mini" id="set-tabs">
+        <button class="on" data-p="font">Шрифт</button>
+        <button data-p="style">Стиль</button>
+        <button data-p="size">Размер</button>
+        <button data-p="title">Заголовок</button>
+        <button data-p="zoom">Зум</button>
+        <button data-p="uhd">4K</button>
+      </div>
+      <div class="pane on" data-pane="font">
+        <div class="sec">Показ</div>
+        <div class="seg glass" id="sub-mode">
+          <button data-m="phrase" class="on">Фразами</button>
+          <button data-m="word">По словам</button>
+        </div>
+        <div class="swrow"><div class="txt"><b>Маскировать стоп-слова</b><span>Заменять на ***** в титрах</span></div><button class="sw" id="sw-censor"></button></div>
+        <div class="sec">Шрифт</div>
+        <div class="fontrow" id="font-row">
+          <button data-f="montserrat" style="font-family:'Montserrat',sans-serif">Montserrat<small>GOOGLE</small></button>
+          <button data-f="oswald" style="font-family:'Oswald',sans-serif">Oswald<small>GOOGLE</small></button>
+          <button data-f="rubik" style="font-family:'Rubik',sans-serif">Rubik<small>GOOGLE</small></button>
+          <button data-f="unbounded" style="font-family:'Unbounded',sans-serif">Unbounded<small>GOOGLE</small></button>
+          <button data-f="russo" style="font-family:'Russo One',sans-serif">Russo One<small>GOOGLE</small></button>
+          <button data-f="dejavu" style="font-family:'DejaVu Sans',sans-serif" class="on">DejaVu<small>ВСТРОЕН</small></button>
+        </div>
+        <button class="ghost" id="btn-own-font" style="margin-top:10px">Загрузить свой шрифт (TTF/OTF)</button>
+        <div class="swrow"><div class="txt"><b>Жирность</b><span>Полужирное начертание</span></div><button class="sw" id="sw-bold"></button></div>
+        <div class="swrow"><div class="txt"><b>Курсив</b><span>Наклонное начертание</span></div><button class="sw" id="sw-italic"></button></div>
+        <div class="swrow"><div class="txt"><b>КАПС</b><span>Все буквы заглавными</span></div><button class="sw" id="sw-upper"></button></div>
+      </div>
+      <div class="pane" data-pane="style">
+        <div class="sec">Цвет текста</div>
+        <div class="swatches" id="color-row">
+          <button data-c="#FFFFFF" style="background:#fff" class="on"></button>
+          <button data-c="#F4F1EA" style="background:#F4F1EA"></button>
+          <button data-c="#E9B872" style="background:#E9B872"></button>
+          <button data-c="#FFD84D" style="background:#FFD84D"></button>
+          <button data-c="#8FE3A4" style="background:#8FE3A4"></button>
+          <button data-c="#8FC9FF" style="background:#8FC9FF"></button>
+          <input type="color" id="color-custom" value="#ffffff" aria-label="Свой цвет">
+        </div>
+        <div class="fld"><label>Обводка <b id="lbl-outline">1</b></label><input type="range" id="rng-outline" min="0" max="4" step="0.5" value="1"></div>
+        <div class="fld"><label>Тень <b id="lbl-shadow">0</b></label><input type="range" id="rng-shadow" min="0" max="4" step="0.5" value="0"></div>
+        <div class="sec">Подложка</div>
+        <div class="chips" id="bg-row">
+          <button data-b="none" class="on">Без фона</button>
+          <button data-b="dark">Тёмная</button>
+          <button data-b="blur">Размытие</button>
+        </div>
+        <div class="sec">Выравнивание</div>
+        <div class="chips" id="align-row">
+          <button data-a="1">Слева</button>
+          <button data-a="2" class="on">По центру</button>
+          <button data-a="3">Справа</button>
+        </div>
+      </div>
+      <div class="pane" data-pane="size">
+        <div class="fld"><label>Размер <b id="lbl-size">100%</b></label><input type="range" id="rng-size" min="70" max="130" step="1" value="100"></div>
+        <div class="fld"><label>Ширина блока <b id="lbl-width">84%</b></label><input type="range" id="rng-width" min="50" max="100" step="1" value="84"></div>
+        <div class="fld"><label>Межбуквенный интервал <b id="lbl-letter">0%</b></label><input type="range" id="rng-letter" min="-5" max="20" step="1" value="0"></div>
+        <div class="fld"><label>Межстрочный интервал <b id="lbl-line">0%</b></label><input type="range" id="rng-line" min="-20" max="40" step="1" value="0"></div>
+        <div class="fld"><label>Отступ снизу <b id="lbl-margin">18</b></label><input type="range" id="rng-margin" min="0" max="120" step="2" value="18"></div>
+      </div>
+      <div class="pane" data-pane="title">
+        <div class="swrow"><div class="txt"><b>Заголовок</b><span>Отображать в ролике</span></div><button class="sw" id="sw-title"></button></div>
+        <div class="fld"><label>Текст заголовка <b id="lbl-title-len">0/60</b></label>
+          <input class="inp" id="inp-title" maxlength="60" placeholder="Оставь пусто — сгенерирую сам"></div>
+        <div class="swrow"><div class="txt"><b>На весь ролик</b><span>Не исчезает до конца</span></div><button class="sw" id="sw-title-all"></button></div>
+        <div class="swrow"><div class="txt"><b>За человеком</b><span>Следовать за говорящим</span></div><button class="sw" id="sw-title-track"></button></div>
+        <div class="fld"><label>Размер заголовка <b id="lbl-title-size">13%</b></label><input type="range" id="rng-title-size" min="7" max="22" step="1" value="13"></div>
+      </div>
+      <div class="pane" data-pane="zoom">
+        <div class="swrow"><div class="txt"><b>Акцент на важных фразах</b><span>Плавно приближать ключевые моменты</span></div><button class="sw" id="sw-zoom"></button></div>
+        <div class="sec">Тип зума</div>
+        <div class="chips" id="zoom-row">
+          <button data-z="sharp" class="on">Резкий на склейке</button>
+          <button data-z="smooth">Плавный</button>
+        </div>
+        <p class="meta" style="margin-top:12px">Зум применяется при рендере. Если хочешь — сначала прогоним на коротком варианте.</p>
+      </div>
+      <div class="pane" data-pane="uhd">
+        <div class="card glass">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="ic" style="width:38px;height:38px;border-radius:12px;background:rgba(233,184,114,.14);display:grid;place-items:center;color:var(--amber);font-weight:800;font-size:13px">4K</div>
+            <div><b style="font-size:15px">Экспорт в 4K</b><div class="meta">Короткая сторона от 2160 · расход ×1.5</div></div>
+          </div>
+          <div class="swrow" style="margin-top:6px"><div class="txt"><b>Включить 4K</b><span>Платный режим</span></div><button class="sw" id="sw-4k"></button></div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:18px">
+        <button class="ghost" id="btn-apply-style" style="flex:1">Применить</button>
+        <button class="cta" id="btn-save-style" style="flex:1.4">Сохранить стиль</button>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-library">
+      <h1>Мои ролики</h1>
+      <p class="sub">Готовые и неудачные проекты. Можно вернуться, доделать или удалить.</p>
+      <div class="stat2">
+        <div class="box glass"><b id="lib-done">0</b><span>готовых</span></div>
+        <div class="box glass"><b id="lib-fail" style="color:#f0a08a">0</b><span>неудачных</span></div>
+        <div class="box glass"><b id="lib-all">0</b><span>всего</span></div>
+      </div>
+      <div id="lib-list"></div>
+    </section>
+
+    <section class="screen" id="scr-balance">
+      <h1>Баланс</h1>
+      <p class="sub">Пока внутренний счётчик «заездов» — оплата подключается позже.</p>
+      <div class="balcard glass">
+        <div class="lbl">Доступно</div>
+        <div class="num"><span id="bal-drives">0</span><small>заездов</small></div>
+        <div class="hint" id="bal-hint">Один заезд — один полный монтаж ролика.</div>
+      </div>
+      <div class="sec">Пополнить</div>
+      <div id="pkg-list">
+        <div class="pkg glass" data-pkg="start">
+          <div><div class="pk-name">Старт</div><div class="pk-sub">1 заезд · 60 минут исходников</div></div>
+          <div class="pk-price"><b>1 590 ₽</b><s>1 990 ₽</s></div>
+        </div>
+        <div class="pkg glass on" data-pkg="blogger">
+          <div class="pk-tag">ВЫГОДНО</div>
+          <div><div class="pk-name">Блогер</div><div class="pk-sub">3 заезда · 180 минут исходников</div></div>
+          <div class="pk-price"><b>3 490 ₽</b><s>3 990 ₽</s></div>
+        </div>
+        <div class="pkg glass" data-pkg="factory">
+          <div><div class="pk-name">Контент-завод</div><div class="pk-sub">6 заездов · 360 минут исходников</div></div>
+          <div class="pk-price"><b>5 990 ₽</b><s>6 990 ₽</s></div>
+        </div>
+      </div>
+      <button class="cta" id="btn-buy" style="margin-top:14px">Оплатить выбранный пакет</button>
+      <p class="meta" style="margin-top:8px">Платёжный провайдер появится в следующей версии. Пока пакеты можно только посмотреть.</p>
+      <div class="sec">История</div>
+      <div class="list glass">
+        <div class="li"><div class="ic">✦</div><div class="txt"><b>Старт аккаунта</b><span>Заездов начислено: 0</span></div><div class="val">сегодня</div></div>
+      </div>
+    </section>
+
+    <section class="screen" id="scr-profile">
+      <h1>Профиль</h1>
+      <p class="sub">Настройки аккаунта, шрифты и справка.</p>
+      <div class="card glass" style="display:flex;align-items:center;gap:12px">
+        <div class="logo" style="width:46px;height:46px;border-radius:15px;font-size:20px" id="pf-avatar">K</div>
+        <div style="flex:1">
+          <b id="pf-name" style="font-size:16px">Пользователь</b>
+          <div class="meta" id="pf-sub">KLEOS · внутренняя бета</div>
+        </div>
+      </div>
+      <div class="sec">Параметры</div>
+      <div class="list glass">
+        <div class="li tappable" data-stub="Язык: пока только русский"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></div><div class="txt"><b>Язык</b><span>Русский</span></div><div class="chev">›</div></div>
+        <div class="li tappable" data-go="balance"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v18M6 7h9a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h10"/></svg></div><div class="txt"><b>Баланс</b><span id="pf-balance">0 заездов</span></div><div class="chev">›</div></div>
+        <div class="li tappable" data-stub="Свои шрифты — в следующей версии"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20 10 6h4l6 14M7 15h10"/></svg></div><div class="txt"><b>Свои шрифты</b><span>TTF / OTF до 5 МБ</span></div><div class="chev">›</div></div>
+        <div class="li tappable" data-stub="Поддержка скоро"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="txt"><b>Поддержка</b><span>Написать в @KLEOSAibot</span></div><div class="chev">›</div></div>
+      </div>
+      <div class="sec">Документы</div>
+      <div class="list glass">
+        <div class="li tappable" data-stub="Оферта — заглушка"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></div><div class="txt"><b>Оферта</b><span>Условия использования</span></div><div class="chev">›</div></div>
+        <div class="li tappable" data-stub="Политика — заглушка"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="txt"><b>Конфиденциальность</b><span>Как обрабатываются данные</span></div><div class="chev">›</div></div>
+        <div class="li tappable" data-stub="Партнёрка — скоро"><div class="ic"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="txt"><b>Партнёрка</b><span>Приглашай друзей, получай заезды</span></div><div class="chev">›</div></div>
+      </div>
+      <button class="ghost" id="pf-clear" style="margin-top:16px;color:#f0a08a">Сбросить локальные данные</button>
+      <p class="meta" style="text-align:center;margin-top:14px">KLEOS · beta · v0.2</p>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <div class="tabs-in">
+      <button class="tab on" data-go="editor">
+        <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>Монтаж</button>
+      <button class="tab" data-go="library">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Мои ролики</button>
+      <button class="tab" data-go="balance">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h5a2 2 0 0 1 0 4h-4a2 2 0 0 0 0 4h5"/></svg>Баланс</button>
+      <button class="tab" data-go="profile">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Профиль</button>
+    </div>
+  </nav>
+  <div class="toast" id="toast"></div>
 </div>
 
 <script>
@@ -113,7 +506,22 @@ const API = "https://217-60-35-111.sslip.io";
 const tg = window.Telegram?.WebApp;
 tg?.ready(); tg?.expand();
 const $ = id => document.getElementById(id);
-let state = { job: null, variant: "short", summary: null, poll: null };
+const qs = (s, el=document) => el.querySelector(s);
+const qsa = (s, el=document) => [...el.querySelectorAll(s)];
+
+const state = {
+  job: null, variant: "short", summary: null, poll: null, renderPoll: null,
+  jobs: [], screen: "editor", settingsFrom: "editor",
+  style: {
+    font: "dejavu", size: 100, bold: false, italic: false, upper: false,
+    color: "#FFFFFF", outline: 1, shadow: 0, bg: "none", align: 2,
+    width: 84, letter: 0, line: 0, margin: 18,
+    titleOn: false, title: "", titleAll: false, titleTrack: false, titleSize: 13,
+    zoom: false, zoomMode: "sharp", uhd: false,
+    subMode: "phrase", censor: false
+  },
+  drives: 0, pkg: "blogger"
+};
 
 function headers(extra={}){
   const h = {...extra};
@@ -127,22 +535,64 @@ async function api(path, opts={}){
     throw new Error(t); }
   return r;
 }
-function show(view){
-  for (const v of ["view-upload","view-job","view-scripts","view-loading"])
-    $(v).classList.toggle("hidden", v!==view);
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("on"), 2200);
+  try{ tg?.HapticFeedback?.impactOccurred?.("light"); }catch(e){}
 }
+function haptic(kind="light"){ try{ tg?.HapticFeedback?.impactOccurred?.(kind); }catch(e){} }
 function fmtEta(s){
   if (s==null) return "";
-  s=Math.round(s);
-  if (s<60) return `~${s} с`;
-  return `~${Math.floor(s/60)} мин ${s%60? (s%60)+" с":""}`.trim();
+  s = Math.round(s);
+  if (s < 60) return `~${s} с`;
+  return `~${Math.floor(s/60)} мин${s%60 ? " "+(s%60)+" с" : ""}`;
 }
-function saveJob(id){ localStorage.setItem("kleos_job", id); }
-function clearJob(){ localStorage.removeItem("kleos_job"); state.job=null; }
+function fmtDur(sec){
+  sec = Math.round(sec || 0);
+  return sec < 60 ? `${sec} с` : `${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`;
+}
+function saveLocal(){
+  localStorage.setItem("kleos_job", state.job || "");
+  localStorage.setItem("kleos_style", JSON.stringify(state.style));
+  localStorage.setItem("kleos_drives", String(state.drives));
+}
+function loadLocal(){
+  const j = localStorage.getItem("kleos_job"); if (j) state.job = j;
+  try { const st = JSON.parse(localStorage.getItem("kleos_style")||"null"); if (st) Object.assign(state.style, st); } catch(e){}
+  const d = localStorage.getItem("kleos_drives"); if (d !== null) state.drives = Number(d) || 0;
+  renderDrives();
+}
+function renderDrives(){
+  $("chip-drives").textContent = state.drives;
+  $("bal-drives").textContent = state.drives;
+  $("pf-balance").textContent = state.drives + " заездов";
+}
 
-async function upload(file){
-  show("view-upload"); $("up-progress").classList.remove("hidden");
-  $("pick-label").classList.add("hidden");
+const SCREENS = ["editor","settings","library","balance","profile"];
+function go(name){
+  state.screen = name;
+  for (const s of SCREENS) $("scr-"+s).classList.toggle("on", s === name);
+  qsa(".tab").forEach(b => b.classList.toggle("on", b.dataset.go === name));
+  window.scrollTo({top:0, behavior:"instant"});
+  if (name === "library") loadLibrary();
+  if (name === "balance") refreshBalance();
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]");
+  if (g){ go(g.dataset.go); }
+  const stub = e.target.closest("[data-stub]");
+  if (stub){ toast(stub.dataset.stub || "Скоро"); }
+});
+
+function showEd(which){
+  for (const v of ["ed-upload","ed-job","ed-scripts","ed-loading"])
+    $(v).classList.toggle("hidden", v !== "ed-"+which);
+}
+function upload(file){
+  showEd("upload");
+  $("up-progress").classList.remove("hidden");
+  $("up-bar").style.width = "0%";
+  $("up-text").textContent = "Загружаю…";
   const fd = new FormData(); fd.append("file", file, file.name);
   const xhr = new XMLHttpRequest();
   xhr.open("POST", API+"/api/jobs");
@@ -153,158 +603,508 @@ async function upload(file){
       $("up-bar").style.width = p+"%"; $("up-text").textContent = `Загружаю… ${p}%`;
     }
   };
-  xhr.onerror = () => { $("up-text").textContent="Ошибка сети при загрузке."; $("pick-label").classList.remove("hidden"); };
-  xhr.onload = async () => {
-    if (xhr.status>=400){
-      $("up-text").innerHTML = `<span class="err">${xhr.responseText.slice(0,300)}</span>`;
-      $("pick-label").classList.remove("hidden");
+  xhr.onerror = () => { $("up-text").textContent = "Ошибка сети при загрузке."; $("up-progress").classList.add("hidden"); };
+  xhr.onload = () => {
+    if (xhr.status >= 400){
+      let msg = xhr.responseText.slice(0,300);
+      try { msg = JSON.parse(xhr.responseText).detail || msg; } catch(e){}
+      $("up-text").innerHTML = `<span class="err">${msg}</span>`;
       return;
     }
-    let j; try{ j=JSON.parse(xhr.responseText); }catch{ j={}; }
-    state.job = j.job_id; saveJob(j.job_id);
+    let j; try { j = JSON.parse(xhr.responseText); } catch(e){ j = {}; }
+    state.job = j.job_id; saveLocal();
+    $("up-progress").classList.add("hidden");
     startPoll();
   };
   xhr.send(fd);
 }
+$("file").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 180*1024*1024){ toast("Файл больше 180 МБ"); e.target.value=""; return; }
+  upload(f);
+});
 
 async function startPoll(){
-  if (state.poll) clearInterval(state.poll);
-  show("view-job"); $("job-error").textContent="";
+  clearInterval(state.poll); clearInterval(state.renderPoll);
+  showEd("job"); $("job-error").textContent = "";
   const tick = async () => {
-    try{
+    try {
       const r = await api("/api/jobs/"+state.job);
       const j = await r.json();
-      $("job-bar").style.width = Math.max(4, Math.min(100, j.progress*100))+"%";
+      $("job-bar").style.width = Math.max(4, Math.min(100, (j.progress||0)*100))+"%";
+      $("job-pct").textContent = Math.round((j.progress||0)*100)+"%";
       const pos = j.position ? `Позиция в очереди: ${j.position}. ` : "";
       $("job-stage").textContent = j.stage || j.status;
       $("job-meta").textContent = pos + (j.eta_seconds!=null ? "Осталось "+fmtEta(j.eta_seconds)+"." : "");
       if (j.error) $("job-error").textContent = j.error;
-      if (j.status==="ready" || j.status==="done"){
-        clearInterval(state.poll); state.poll=null;
+      if (j.status === "ready" || j.status === "done"){
+        clearInterval(state.poll); state.poll = null;
         await loadScripts();
-      } else if (j.status==="error"){
-        clearInterval(state.poll); state.poll=null;
+      } else if (j.status === "error"){
+        clearInterval(state.poll); state.poll = null;
       }
-    }catch(e){ /* keep polling */ }
+    } catch(e){}
   };
   await tick();
   state.poll = setInterval(tick, 3000);
 }
 
 async function loadScripts(){
-  show("view-loading");
-  try{
+  showEd("loading");
+  try {
     const r = await api("/api/jobs/"+state.job+"/summary");
     state.summary = await r.json();
     state.variant = state.summary.selected || "short";
+    if (!state.summary.variants[state.variant]) state.variant = "short";
     renderScripts();
-    show("view-scripts");
-  }catch(e){
-    show("view-job"); $("job-stage").textContent="Сценарии ещё не готовы";
+    showEd("scripts");
+    setupSourceVideo();
+    applyPreview();
+  } catch(e){
+    showEd("job"); $("job-stage").textContent = "Сценарии ещё не готовы";
     $("job-error").textContent = e.message;
   }
 }
 
+function setupSourceVideo(){
+  const url = state.summary?.source?.url ? API + state.summary.source.url : "";
+  const v = $("src-video"), pv = $("pv-video");
+  if (!url){ $("src-empty").classList.remove("hidden"); $("pv-empty").classList.remove("hidden"); return; }
+  for (const vid of [v, pv]){
+    if (!vid.src || !vid.src.includes("/source")) { vid.src = url; vid.load(); }
+  }
+  v.addEventListener("loadeddata", ()=>{ $("src-empty").classList.add("hidden"); v.currentTime = Math.min(1, (v.duration||2)*0.1); }, {once:true});
+  pv.addEventListener("loadeddata", ()=>{ $("pv-empty").classList.add("hidden"); pv.currentTime = Math.min(1, (pv.duration||2)*0.1); }, {once:true});
+  v.addEventListener("error", ()=>{ $("src-empty").classList.remove("hidden"); });
+}
+
 function renderScripts(){
-  const s = state.summary, v = s.variants[state.variant];
-  document.querySelectorAll("#seg button").forEach(b =>
-    b.classList.toggle("on", b.dataset.v===state.variant));
-  $("scr-meta").textContent =
-    `${v.title} · ${v.duration.toFixed(0)} с` + (v.within_target===false ? " · вне целевого окна" : "");
+  const s = state.summary; if (!s) return;
+  const v = s.variants[state.variant];
+  qsa("#seg button").forEach(b => b.classList.toggle("on", b.dataset.v === state.variant));
+  $("scr-meta").textContent = `${v.title || state.variant} · ${(v.duration||0).toFixed(0)} с` + (v.within_target === false ? " · вне целевого окна" : "");
   $("scr-text").textContent = v.text;
-  const active = new Set(v.ids.filter(id=>!v.excluded.includes(id)));
-  const shown = v.ids;
+  const active = new Set(v.ids.filter(id => !v.excluded.includes(id)));
   const box = $("phrases"); box.innerHTML = "";
-  for (const id of shown){
-    const p = s.phrases?.find(x=>x.id===id);
+  for (const id of v.ids){
+    const p = s.phrases?.find(x => x.id === id);
+    const on = active.has(id);
     const row = document.createElement("div");
-    row.className = "ph" + (active.has(id) ? "" : " off");
-    const btn = document.createElement("button");
-    btn.className = "toggle";
-    btn.dataset.pid = id;
-    btn.textContent = active.has(id) ? "Вычеркнуть" : "Вернуть";
-    btn.onclick = ()=>togglePhrase(id, active.has(id));
-    row.appendChild(btn);
-    row.appendChild(document.createTextNode(p ? p.text : ""));
+    row.className = "ph" + (on ? "" : " off");
+    const chk = document.createElement("div");
+    chk.className = "tchk";
+    chk.innerHTML = on ? '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>' : '';
+    const txt = document.createElement("div");
+    txt.className = "ph-t"; txt.textContent = p ? p.text : "";
+    row.append(chk, txt);
+    row.onclick = () => togglePhrase(id, on);
     box.appendChild(row);
   }
   const rv = s.render;
   if (rv){
-    $("result").src = API+rv.url;
-    $("result").classList.remove("hidden");
-    const dl=$("dl"); dl.href=API+rv.url; dl.classList.remove("hidden");
+    $("result").src = API + rv.url;
+    $("result-box").classList.remove("hidden");
+    $("dl").href = API + rv.url;
   } else {
-    $("result").classList.add("hidden"); $("dl").classList.add("hidden");
+    $("result-box").classList.add("hidden");
   }
+  applyPreview();
 }
 
 async function togglePhrase(pid, currentlyActive){
-  try{
+  try {
     const r = await api(`/api/jobs/${state.job}/phrases/${pid}/toggle`, {
       method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({variant: state.variant, active: !currentlyActive})
     });
     state.summary = await r.json();
     renderScripts();
-  }catch(e){ alert(e.message); }
+    haptic("light");
+  } catch(e){ toast(e.message); }
 }
 
 async function doRender(){
   $("render-btn").disabled = true;
-  $("render-eta").textContent = "Ставлю в очередь…";
-  try{
+  $("render-eta").textContent = "Сохраняю стиль и ставлю в очередь…";
+  try {
+    await saveStyle(true);
     const r = await api(`/api/jobs/${state.job}/render`, {
       method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"});
     const j = await r.json();
-    $("render-eta").textContent = `В очереди. Примерно ${fmtEta(j.eta_seconds||45)}.`;
-    state.poll = setInterval(async ()=>{
-      try{
-        const rr = await api("/api/jobs/"+state.job); const st = await rr.json();
-        $("render-eta").textContent = st.stage + (st.eta_seconds!=null? " · "+fmtEta(st.eta_seconds):"");
-        if (st.status==="done"){
-          clearInterval(state.poll);
-          const s = await (await api("/api/jobs/"+state.job+"/summary")).json();
-          state.summary=s; renderScripts();
-          $("render-btn").disabled=false;
-          $("render-eta").textContent="Готово.";
-          try{ tg?.HapticFeedback?.notificationOccurred("success"); }catch(e){}
-        } else if (st.status==="error"){
-          clearInterval(state.poll);
-          $("render-eta").innerHTML = `<span class="err">${st.error||"ошибка рендера"}</span>`;
-          $("render-btn").disabled=false;
+    $("render-eta").textContent = `В очереди. Примерно ${fmtEta(j.eta_seconds || 45)}.`;
+    clearInterval(state.renderPoll);
+    state.renderPoll = setInterval(async () => {
+      try {
+        const st = await (await api("/api/jobs/"+state.job)).json();
+        $("render-eta").textContent = st.stage + (st.eta_seconds != null ? " · "+fmtEta(st.eta_seconds) : "");
+        if (st.status === "done"){
+          clearInterval(state.renderPoll);
+          state.summary = await (await api("/api/jobs/"+state.job+"/summary")).json();
+          renderScripts();
+          $("render-btn").disabled = false;
+          $("render-eta").textContent = "Готово.";
+          try { tg?.HapticFeedback?.notificationOccurred("success"); } catch(e){}
+          if (state.drives > 0){ state.drives -= 1; saveLocal(); renderDrives(); }
+        } else if (st.status === "error"){
+          clearInterval(state.renderPoll);
+          $("render-eta").innerHTML = `<span class="err">${st.error || "ошибка рендера"}</span>`;
+          $("render-btn").disabled = false;
         }
-      }catch(e){}
+      } catch(e){}
     }, 3000);
-  }catch(e){
+  } catch(e){
     $("render-eta").innerHTML = `<span class="err">${e.message}</span>`;
-    $("render-btn").disabled=false;
+    $("render-btn").disabled = false;
   }
 }
 
-$("file").addEventListener("change", e=>{
-  const f = e.target.files[0]; if (!f) return;
-  if (f.size > 180*1024*1024){ $("upload-meta").innerHTML='<span class="err">Файл больше 180 МБ.</span>'; return; }
-  upload(f);
+async function loadLibrary(){
+  const box = $("lib-list");
+  box.innerHTML = `<div class="skl" style="width:70%"></div><div class="skl"></div><div class="skl" style="width:85%"></div>`;
+  try {
+    const r = await api("/api/jobs");
+    const data = await r.json();
+    state.jobs = data.jobs || [];
+    renderLibrary();
+  } catch(e){
+    box.innerHTML = `<div class="emptybox glass"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div><b>Не получилось загрузить</b><p>${e.message}</p><button class="ghost" onclick="loadLibrary()">Повторить</button></div>`;
+  }
+}
+function renderLibrary(){
+  const jobs = state.jobs;
+  $("lib-done").textContent = jobs.filter(j => j.status === "done").length;
+  $("lib-fail").textContent = jobs.filter(j => j.status === "error").length;
+  $("lib-all").textContent = jobs.length;
+  const box = $("lib-list");
+  if (!jobs.length){
+    box.innerHTML = `<div class="emptybox glass"><div class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></div><b>Пока пусто</b><p>Загрузи первое видео — здесь появятся готовые и неудачные ролики.</p><button class="cta" onclick="go('editor')">К монтажу</button></div>`;
+    return;
+  }
+  box.innerHTML = "";
+  for (const j of jobs){
+    const card = document.createElement("div");
+    card.className = "vcard glass";
+    const statusMap = {done:["Готово","done"], error:["Ошибка","err"], ready:["Сценарии готовы","run"]};
+    const [stLabel, stCls] = statusMap[j.status] || ["В работе","run"];
+    const date = new Date((j.updated || j.created || 0)*1000);
+    const dateStr = isNaN(date) ? "" : date.toLocaleDateString("ru-RU",{day:"2-digit",month:"short"}) + " · " + date.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+    card.innerHTML = `
+      <div class="thumb">${j.render ? `<video src="${API + j.render.url}" muted playsinline preload="metadata"></video>` : `<div class="ph">9:16</div>`}</div>
+      <div class="inf">
+        <b>${j.selected ? ({short:"Короткий",medium:"Средний",long:"Длинный"}[j.selected]||j.selected) : "Видео"} · ${fmtDur(j.duration)}</b>
+        <span>${dateStr}</span>
+        <span class="st ${stCls}">${stLabel}</span>
+        ${j.error ? `<div class="err" style="margin-top:4px">${String(j.error).slice(0,90)}</div>` : ""}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="icon-btn" data-open="${j.job_id}" aria-label="Открыть"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button class="icon-btn danger" data-del="${j.job_id}" aria-label="Удалить"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>
+      </div>`;
+    box.appendChild(card);
+  }
+}
+document.addEventListener("click", async e => {
+  const open = e.target.closest("[data-open]");
+  if (open){
+    state.job = open.dataset.open; saveLocal(); go("editor"); startPoll(); return;
+  }
+  const del = e.target.closest("[data-del]");
+  if (del){
+    const jid = del.dataset.del;
+    if (!confirm("Удалить ролик? Действие необратимо.")) return;
+    try {
+      await api("/api/jobs/"+jid, {method:"DELETE"});
+      if (state.job === jid){ state.job = null; saveLocal(); showEd("upload"); }
+      toast("Удалено");
+      loadLibrary();
+    } catch(err){ toast(err.message); }
+  }
 });
-document.querySelectorAll("#seg button").forEach(b=>{
-  b.onclick = async ()=>{
-    state.variant = b.dataset.v;
-    try{
+
+function refreshBalance(){
+  renderDrives();
+  $("bal-hint").textContent = state.drives > 0
+    ? `Хватит на ${state.drives} ${state.drives === 1 ? "монтаж" : "монтажа"}.`
+    : "Один заезд — один полный монтаж ролика.";
+  qsa("#pkg-list .pkg").forEach(p => p.classList.toggle("on", p.dataset.pkg === state.pkg));
+}
+qsa("#pkg-list .pkg").forEach(p => p.onclick = () => {
+  state.pkg = p.dataset.pkg;
+  qsa("#pkg-list .pkg").forEach(x => x.classList.toggle("on", x === p));
+  haptic("light");
+});
+$("btn-buy").onclick = () => toast("Оплата появится позже — пакеты пока недоступны");
+
+function openSettings(from){
+  state.settingsFrom = from || state.screen;
+  applyPreview();
+  go("settings");
+}
+$("btn-open-settings").onclick = () => openSettings();
+$("btn-settings-2").onclick = () => openSettings();
+$("settings-back").onclick = () => go(state.settingsFrom || "editor");
+
+qsa("#set-tabs button").forEach(b => b.onclick = () => {
+  qsa("#set-tabs button").forEach(x => x.classList.toggle("on", x === b));
+  qsa(".pane").forEach(p => p.classList.toggle("on", p.dataset.pane === b.dataset.p));
+});
+qsa(".seg button").forEach(b => b.onclick = () => {
+  const seg = b.parentElement;
+  qsa("button", seg).forEach(x => x.classList.toggle("on", x === b));
+  if (seg.id === "sub-mode"){ state.style.subMode = b.dataset.m; applyPreview(); }
+});
+
+function bindSwitch(id, key, cb){
+  const el = $(id);
+  el.classList.toggle("on", !!state.style[key]);
+  el.onclick = () => { state.style[key] = !state.style[key]; el.classList.toggle("on", state.style[key]); haptic(); applyPreview(); cb?.(); };
+}
+bindSwitch("sw-censor","censor");
+bindSwitch("sw-bold","bold");
+bindSwitch("sw-italic","italic");
+bindSwitch("sw-upper","upper");
+bindSwitch("sw-title","titleOn");
+bindSwitch("sw-title-all","titleAll");
+bindSwitch("sw-title-track","titleTrack");
+bindSwitch("sw-zoom","zoom");
+bindSwitch("sw-4k","uhd", ()=>{ if (state.style.uhd) toast("4K — платный режим, включим позже"); });
+
+const FONT_STACK = {
+  montserrat: "'Montserrat','DejaVu Sans',sans-serif",
+  oswald: "'Oswald','DejaVu Sans',sans-serif",
+  rubik: "'Rubik','DejaVu Sans',sans-serif",
+  unbounded: "'Unbounded','DejaVu Sans',sans-serif",
+  russo: "'Russo One','DejaVu Sans',sans-serif",
+  dejavu: "'DejaVu Sans',sans-serif"
+};
+qsa("#font-row button").forEach(b => {
+  b.onclick = () => {
+    state.style.font = b.dataset.f;
+    qsa("#font-row button").forEach(x => x.classList.toggle("on", x === b));
+    applyPreview();
+  };
+});
+$("btn-own-font").onclick = () => toast("Свои шрифты — в следующей версии");
+
+qsa("#color-row [data-c]").forEach(b => {
+  b.onclick = () => {
+    state.style.color = b.dataset.c;
+    qsa("#color-row [data-c]").forEach(x => x.classList.toggle("on", x === b));
+    $("color-custom").value = b.dataset.c;
+    applyPreview();
+  };
+});
+$("color-custom").oninput = e => {
+  state.style.color = e.target.value.toUpperCase();
+  qsa("#color-row [data-c]").forEach(x => x.classList.remove("on"));
+  applyPreview();
+};
+qsa("#bg-row button").forEach(b => b.onclick = () => {
+  state.style.bg = b.dataset.b;
+  qsa("#bg-row button").forEach(x => x.classList.toggle("on", x === b));
+  applyPreview();
+});
+qsa("#align-row button").forEach(b => b.onclick = () => {
+  state.style.align = Number(b.dataset.a);
+  qsa("#align-row button").forEach(x => x.classList.toggle("on", x === b));
+  applyPreview();
+});
+qsa("#zoom-row button").forEach(b => b.onclick = () => {
+  state.style.zoomMode = b.dataset.z;
+  qsa("#zoom-row button").forEach(x => x.classList.toggle("on", x === b));
+});
+
+function slider(id, labelId, key, fmt){
+  const r = $(id), l = $(labelId);
+  r.addEventListener("input", () => { state.style[key] = Number(r.value); l.textContent = fmt(r.value); applyPreview(); });
+}
+slider("rng-size","lbl-size","size", v => v+"%");
+slider("rng-width","lbl-width","width", v => v+"%");
+slider("rng-letter","lbl-letter","letter", v => v+"%");
+slider("rng-line","lbl-line","line", v => v+"%");
+slider("rng-margin","lbl-margin","margin", v => v);
+slider("rng-outline","lbl-outline","outline", v => v);
+slider("rng-shadow","lbl-shadow","shadow", v => v);
+slider("rng-title-size","lbl-title-size","titleSize", v => v+"%");
+
+$("inp-title").oninput = e => {
+  state.style.title = e.target.value;
+  $("lbl-title-len").textContent = `${e.target.value.length}/60`;
+  applyPreview();
+};
+
+function applyPreview(){
+  const st = state.style;
+  const sample = st.upper ? "ТАК БУДУТ ВЫГЛЯДЕТЬ СУБТИТРЫ" : "Так будут выглядеть субтитры";
+  for (const [subId, titleId, titleWrapId] of [["ovl-sub","ovl-title-t","ovl-title"],["pv-sub","pv-title-t","pv-title"]]){
+    const sub = $(subId), ts = $(titleId), tw = $(titleWrapId);
+    if (!sub) continue;
+    const s = sub.querySelector(".s");
+    s.textContent = sample;
+    s.style.fontFamily = FONT_STACK[st.font] || FONT_STACK.dejavu;
+    s.style.fontWeight = st.bold ? 800 : 700;
+    s.style.fontStyle = st.italic ? "italic" : "normal";
+    s.style.color = st.color;
+    s.style.fontSize = (15 * st.size/100) + "px";
+    s.style.letterSpacing = (st.letter/100) + "em";
+    s.style.lineHeight = 1.18 + st.line/100;
+    const bw = Math.max(0, st.outline);
+    const sh = Math.max(0, st.shadow) * 1.5;
+    const bgc = st.bg === "dark" ? "rgba(0,0,0,.55)" : (st.bg === "blur" ? "rgba(20,22,25,.45)" : "transparent");
+    s.style.textShadow = sh > 0 ? `0 ${sh}px ${sh*2}px rgba(0,0,0,.65)` : "none";
+    s.style.background = bgc;
+    s.style.backdropFilter = st.bg === "blur" ? "blur(8px)" : "none";
+    s.style.webkitTextStroke = bw > 0 ? `${bw*0.6}px #000` : "0";
+    s.style.paintOrder = "stroke fill";
+    const ovl = sub.closest(".ovl");
+    ovl.style.textAlign = st.align === 1 ? "left" : st.align === 3 ? "right" : "center";
+    ovl.style.paddingLeft = ovl.style.paddingRight = ((100 - st.width)/2) + "%";
+    sub.style.bottom = Math.max(2, st.margin/6) + "%";
+  }
+  const showTitle = st.titleOn && (st.title || "").trim().length > 0;
+  for (const [twId, txtId] of [["ovl-title","ovl-title-t"],["pv-title","pv-title-t"]]){
+    const tw = $(twId), tx = $(txtId);
+    if (!tw) continue;
+    tw.classList.toggle("hidden", !showTitle);
+    if (!showTitle) continue;
+    tx.textContent = st.upper ? st.title.toUpperCase() : st.title;
+    tx.style.fontFamily = FONT_STACK[st.font] || FONT_STACK.dejavu;
+    tx.style.fontSize = (st.titleSize * 1.7) + "px";
+    tx.style.fontWeight = 800;
+    tx.style.color = st.color;
+    tx.style.textShadow = "0 2px 14px rgba(0,0,0,.6)";
+  }
+}
+
+function syncSettingsUI(){
+  const st = state.style;
+  for (const [id,key] of [["sw-censor","censor"],["sw-bold","bold"],["sw-italic","italic"],["sw-upper","upper"],
+    ["sw-title","titleOn"],["sw-title-all","titleAll"],["sw-title-track","titleTrack"],["sw-zoom","zoom"],["sw-4k","uhd"]]){
+    $(id).classList.toggle("on", !!st[key]);
+  }
+  $("rng-size").value = st.size; $("lbl-size").textContent = st.size+"%";
+  $("rng-width").value = st.width; $("lbl-width").textContent = st.width+"%";
+  $("rng-letter").value = st.letter; $("lbl-letter").textContent = st.letter+"%";
+  $("rng-line").value = st.line; $("lbl-line").textContent = st.line+"%";
+  $("rng-margin").value = st.margin; $("lbl-margin").textContent = st.margin;
+  $("rng-outline").value = st.outline; $("lbl-outline").textContent = st.outline;
+  $("rng-shadow").value = st.shadow; $("lbl-shadow").textContent = st.shadow;
+  $("rng-title-size").value = st.titleSize; $("lbl-title-size").textContent = st.titleSize+"%";
+  $("inp-title").value = st.title || ""; $("lbl-title-len").textContent = (st.title||"").length+"/60";
+  $("color-custom").value = st.color;
+  qsa("#color-row [data-c]").forEach(x => x.classList.toggle("on", x.dataset.c.toLowerCase() === String(st.color).toLowerCase()));
+  qsa("#font-row button").forEach(x => x.classList.toggle("on", x.dataset.f === st.font));
+  qsa("#bg-row button").forEach(x => x.classList.toggle("on", x.dataset.b === st.bg));
+  qsa("#align-row button").forEach(x => x.classList.toggle("on", Number(x.dataset.a) === st.align));
+  qsa("#zoom-row button").forEach(x => x.classList.toggle("on", x.dataset.z === st.zoomMode));
+  qsa("#sub-mode button").forEach(x => x.classList.toggle("on", x.dataset.m === st.subMode));
+  applyPreview();
+}
+
+function styleToApi(){
+  const st = state.style;
+  return {
+    font: st.font || "dejavu",
+    size: Math.round(18 * st.size / 100),
+    outline: st.outline,
+    shadow: st.shadow,
+    color: st.color,
+    uppercase: !!st.upper,
+    bold: !!st.bold,
+    italic: !!st.italic,
+    align: st.align,
+    margin_v: st.margin,
+    bg: st.bg,
+    title: st.titleOn ? st.title : "",
+    zoom: st.zoom
+  };
+}
+async function saveStyle(silent){
+  saveLocal();
+  if (!state.job) { if (!silent) toast("Стиль сохранён"); return; }
+  try {
+    await api(`/api/jobs/${state.job}/style`, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({style: styleToApi()})
+    });
+    if (!silent) toast("Стиль сохранён");
+  } catch(e){
+    if (!silent) toast("Не сохранилось: " + e.message);
+  }
+}
+$("btn-save-style").onclick = () => saveStyle(false);
+$("btn-apply-style").onclick = () => {
+  applyPreview(); saveLocal();
+  go(state.settingsFrom || "editor");
+  toast("Стиль применён");
+};
+
+function togglePlay(videoId){
+  const v = $(videoId);
+  if (!v.src){ toast("Сначала загрузи видео"); return; }
+  if (v.paused){ v.muted = true; v.play().catch(()=>{}); } else v.pause();
+}
+$("btn-preview").onclick = () => togglePlay("src-video");
+$("pv-play").onclick = () => togglePlay("pv-video");
+
+$("btn-chat").onclick = () => {
+  try { tg?.close?.(); } catch(e){}
+  toast("Открой @KLEOSAibot и пришли видео в чат");
+};
+$("new-job").onclick = () => { clearJob(); showEd("upload"); };
+$("back-btn").onclick = () => { clearJob(); showEd("upload"); };
+$("btn-favorite").onclick = () => toast("Избранное — в следующей версии");
+$("pf-clear").onclick = () => {
+  if (!confirm("Сбросить локальные данные? Аккаунт и ролики не пострадают.")) return;
+  localStorage.removeItem("kleos_job"); localStorage.removeItem("kleos_style"); localStorage.removeItem("kleos_drives");
+  state.job = null; state.drives = 0; renderDrives(); toast("Локальные данные сброшены");
+};
+function clearJob(){ state.job = null; saveLocal(); clearInterval(state.poll); clearInterval(state.renderPoll); state.summary = null; }
+
+qsa("#seg button").forEach(b => b.onclick = async () => {
+  state.variant = b.dataset.v;
+  if (state.job){
+    try {
       const r = await api(`/api/jobs/${state.job}/select`, {
         method:"POST", headers:{"Content-Type":"application/json"},
         body: JSON.stringify({variant: state.variant})});
       state.summary = await r.json();
-    }catch(e){}
-    renderScripts();
-  };
+    } catch(e){ toast(e.message); }
+  }
+  renderScripts();
 });
 $("render-btn").onclick = doRender;
-$("new-job").onclick = ()=>{ clearJob(); show("view-upload"); };
-$("back-btn").onclick = ()=>{ clearJob(); show("view-upload"); };
 
-// resume
-const saved = localStorage.getItem("kleos_job");
-if (saved){ state.job = saved; startPoll(); }
+(async function boot(){
+  loadLocal();
+  syncSettingsUI();
+  renderDrives();
+  const u = tg?.initDataUnsafe?.user;
+  if (u){ $("pf-name").textContent = [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || "Пользователь"; $("pf-avatar").textContent = (u.first_name || "K")[0].toUpperCase(); }
+  if (state.job){
+    try {
+      const st = await (await api("/api/jobs/"+state.job)).json();
+      if (st.status === "ready" || st.status === "done") await loadScripts();
+      else startPoll();
+      try {
+        const ss = await (await api("/api/jobs/"+state.job+"/style")).json();
+        if (ss.style && Object.keys(ss.style).length) {
+          const a = ss.style;
+          if (a.color) state.style.color = a.color;
+          if (a.font) state.style.font = a.font;
+          if (a.uppercase != null) state.style.upper = !!a.uppercase;
+          if (a.bold != null) state.style.bold = !!a.bold;
+          if (a.italic != null) state.style.italic = !!a.italic;
+          syncSettingsUI();
+        }
+      } catch(e){}
+    } catch(e){
+      clearJob(); showEd("upload");
+    }
+  } else {
+    showEd("upload");
+  }
+})();
 </script>
 </body>
 </html>
