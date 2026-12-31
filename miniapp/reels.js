@@ -5,9 +5,7 @@
     heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.3A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7 2.7C19 15.6 12 20 12 20z"/></svg>',
     comment: '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg>',
     share: '<svg viewBox="0 0 24 24"><path d="M22 3 11 14"/><path d="M22 3l-7 18-4-7-7-4 18-7z"/></svg>',
-    grid: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.4"/><rect x="14" y="4" width="6" height="6" rx="1.4"/><rect x="4" y="14" width="6" height="6" rx="1.4"/><rect x="14" y="14" width="6" height="6" rx="1.4"/></svg>',
     audio: '<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>',
-    bookmark: '<svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg>',
     more: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>'
   };
 
@@ -21,10 +19,9 @@
         '<div class="rl-act rl-like" aria-hidden="true">' + ICONS.heart + '</div>' +
         '<div class="rl-act" aria-hidden="true">' + ICONS.comment + '</div>' +
         '<div class="rl-act" aria-hidden="true">' + ICONS.share + '</div>' +
-        '<span class="rl-count">Поделиться</span>' +
-        '<div class="rl-act rl-bookmark" aria-hidden="true">' + ICONS.bookmark + '</div>' +
         '<div class="rl-act rl-more" aria-hidden="true">' + ICONS.more + '</div>' +
       '</div>' +
+      '<div class="rl-audio-tile" aria-hidden="true">' + ICONS.audio + '</div>' +
       '<div class="rl-bottom">' +
         '<div class="rl-user"><span class="rl-avatar"></span><span class="rl-name">Автор ролика</span><span class="rl-handle">@kleos</span></div>' +
         '<div class="rl-caption">Здесь появится описание ролика</div>' +
