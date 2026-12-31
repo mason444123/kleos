@@ -434,6 +434,8 @@
           <div class="bar"><i id="job-bar" style="width:4%"></i></div>
           <div class="meta" id="job-meta"></div>
           <div class="err" id="job-error"></div>
+          <button class="ghost hidden" id="job-refresh" type="button" style="margin-top:10px">Обновить статус</button>
+          <p class="meta hidden" id="job-refresh-note" style="margin-top:8px"></p>
         </div>
         <button class="ghost" id="new-job">Новое видео</button>
       </div>
@@ -768,7 +770,7 @@ const qsa = (s, el=document) => [...el.querySelectorAll(s)];
 
 const state = {
   job: null, variant: "short", summary: null, poll: null, renderPoll: null,
-  jobs: [], screen: "editor", settingsFrom: "editor",
+  jobs: [], screen: "editor", settingsFrom: "editor", refreshing: false,
   style: {
     font: "dejavu", size: 100, bold: false, italic: false, upper: false,
     color: "#FFFFFF", outline: 1, shadow: 0, bg: "none", align: 2,
@@ -791,6 +793,40 @@ async function api(path, opts={}){
   if (!r.ok){ let t=""; try{ t = (await r.json()).detail || r.statusText; }catch{ t=r.statusText; }
     throw new Error(t); }
   return r;
+}
+/* Product analytics: coarse funnel events only, no PII, fire-and-forget. */
+const ANALYTICS_EVENTS = new Set([
+  "app_open", "file_picker_open", "scenario_selected", "reels_preview_open", "export_clicked"
+]);
+function analyticsInitData(){
+  const init = tg?.initData;
+  if (typeof init !== "string" || init.length < 16) return "";
+  if (!/(?:^|&)auth_date=\d+/.test(init) || !/(?:^|&)hash=[^&]+/.test(init)) return "";
+  return init;
+}
+function analyticsEventId(){
+  try { if (window.crypto?.randomUUID) return crypto.randomUUID(); } catch(e){}
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+}
+function trackEvent(event, jobId){
+  if (!ANALYTICS_EVENTS.has(event)) return;
+  const init = analyticsInitData();
+  if (!init) return; // no valid Telegram context — send nothing
+  const payload = { event, event_id: analyticsEventId() };
+  const jid = jobId === undefined ? state.job : jobId;
+  if (typeof jid === "string" && jid.trim()) payload.job_id = jid.trim();
+  try {
+    fetch(API + "/api/analytics/events", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": init },
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).catch(() => {});
+  } catch(e){}
 }
 function toast(msg){
   const t = $("toast"); t.textContent = msg; t.classList.add("on");
@@ -880,7 +916,10 @@ function onPick(e){
   if (f.size > 180*1024*1024){ toast("Файл больше 180 МБ"); e.target.value=""; return; }
   upload(f);
 }
+$("file").addEventListener("click", () => trackEvent("file_picker_open"));
 $("file").addEventListener("change", onPick);
+document.addEventListener("kleos:reels-preview", () => trackEvent("reels_preview_open"));
+$("dl").addEventListener("click", () => trackEvent("export_clicked"));
 (function initFeed(){
   const list = $("fd-list"); if (!list) return;
   const cards = qsa(".fd-card", list);
@@ -893,13 +932,55 @@ $("file").addEventListener("change", onPick);
   }));
 })();
 
+function showJobRefresh(message, note){
+  if (message != null) $("job-error").textContent = message;
+  const nt = $("job-refresh-note");
+  nt.textContent = note || "";
+  nt.classList.toggle("hidden", !note);
+  $("job-refresh").classList.remove("hidden");
+}
+function hideJobRefresh(){
+  $("job-refresh").classList.add("hidden");
+  $("job-refresh-note").classList.add("hidden");
+}
+async function refreshJobStatus(){
+  // Single-flight, read-only: only GET the current job. Never re-uploads the file,
+  // never requests a new render, and never clears the saved job id.
+  if (state.refreshing || !state.job) return;
+  state.refreshing = true;
+  const btn = $("job-refresh");
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = "Проверяю статус…"; btn.setAttribute("aria-busy", "true");
+  clearInterval(state.poll); state.poll = null;
+  try {
+    const j = await (await api("/api/jobs/" + encodeURIComponent(state.job))).json();
+    if (j.status === "ready" || j.status === "done"){
+      hideJobRefresh();
+      await loadScripts(); // GET summary only; opens scenarios if they load
+    } else if (j.status === "error"){
+      $("job-stage").textContent = j.stage || "Ошибка обработки";
+      $("job-error").textContent = j.error || "Обработка завершилась с ошибкой.";
+      showJobRefresh(null, "Это только проверка статуса: обработка не перезапустится автоматически. Сохранённое видео не удаляется.");
+    } else {
+      hideJobRefresh();
+      startPoll(); // resume status polling for the same job
+    }
+  } catch(e){
+    showJobRefresh("Не удалось обновить статус: " + e.message, "Это только проверка статуса: обработка не перезапускается автоматически, файл не отправляется заново.");
+  } finally {
+    state.refreshing = false;
+    btn.disabled = false; btn.textContent = label; btn.removeAttribute("aria-busy");
+  }
+}
 async function startPoll(){
   clearInterval(state.poll); clearInterval(state.renderPoll);
-  showEd("job"); $("job-error").textContent = "";
+  showEd("job"); $("job-error").textContent = ""; hideJobRefresh();
+  let finished = false;
   const tick = async () => {
     try {
       const r = await api("/api/jobs/"+state.job);
       const j = await r.json();
+      hideJobRefresh();
       $("job-bar").style.width = Math.max(4, Math.min(100, (j.progress||0)*100))+"%";
       $("job-pct").textContent = Math.round((j.progress||0)*100)+"%";
       const pos = j.position ? `Позиция в очереди: ${j.position}. ` : "";
@@ -907,15 +988,18 @@ async function startPoll(){
       $("job-meta").textContent = pos + (j.eta_seconds!=null ? "Осталось "+fmtEta(j.eta_seconds)+"." : "");
       if (j.error) $("job-error").textContent = j.error;
       if (j.status === "ready" || j.status === "done"){
-        clearInterval(state.poll); state.poll = null;
+        finished = true; clearInterval(state.poll); state.poll = null;
         await loadScripts();
       } else if (j.status === "error"){
-        clearInterval(state.poll); state.poll = null;
+        finished = true; clearInterval(state.poll); state.poll = null;
+        showJobRefresh(null, "Это только проверка статуса: обработка не перезапустится автоматически. Сохранённое видео не удаляется.");
       }
-    } catch(e){}
+    } catch(e){
+      showJobRefresh("Не удалось получить статус: " + (e.message || "ошибка сети") + ".", "Проверьте соединение и нажмите «Обновить статус» — это только проверка текущей задачи.");
+    }
   };
   await tick();
-  state.poll = setInterval(tick, 3000);
+  if (!finished && state.job && !state.poll) state.poll = setInterval(tick, 3000);
 }
 
 async function loadScripts(){
@@ -929,9 +1013,11 @@ async function loadScripts(){
     showEd("scripts");
     setupSourceVideo();
     applyPreview();
+    return true;
   } catch(e){
     showEd("job"); $("job-stage").textContent = "Сценарии ещё не готовы";
-    $("job-error").textContent = e.message;
+    showJobRefresh("Не удалось загрузить сценарии: " + e.message, "Обновление только проверит статус текущей задачи: файл не загружается заново, новый рендер не запускается.");
+    return false;
   }
 }
 
@@ -1332,6 +1418,7 @@ function clearJob(){ state.job = null; saveLocal(); clearInterval(state.poll); c
 
 qsa("#seg button").forEach(b => b.onclick = async () => {
   state.variant = b.dataset.v;
+  trackEvent("scenario_selected", state.job);
   if (state.job){
     try {
       const r = await api(`/api/jobs/${state.job}/select`, {
@@ -1342,10 +1429,12 @@ qsa("#seg button").forEach(b => b.onclick = async () => {
   }
   renderScripts();
 });
+$("job-refresh").onclick = refreshJobStatus;
 $("render-btn").onclick = doRender;
 
 (async function boot(){
   loadLocal();
+  trackEvent("app_open");
   syncSettingsUI();
   renderDrives();
   const u = tg?.initDataUnsafe?.user;

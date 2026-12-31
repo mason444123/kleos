@@ -54,6 +54,9 @@
   }
 
   function setMode(phone, on) {
+    if (on && !phone.classList.contains("reels-on")) {
+      try { document.dispatchEvent(new CustomEvent("kleos:reels-preview")); } catch (_) {}
+    }
     phone.classList.toggle("reels-on", !!on);
     var layer = phone.querySelector(":scope > .reels-layer");
 
