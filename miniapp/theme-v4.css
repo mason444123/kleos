@@ -365,11 +365,16 @@ h1{ color: var(--ink); }
 }
 .fd-card{
   border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--glass);
-  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255,255,255,.72);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255,255,255,.78) 0%, rgba(255,255,255,.52) 100%);
+  box-shadow: 0 12px 28px -24px rgba(26,36,64,.42), inset 0 1px 0 rgba(255,255,255,.78);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
+}
+.fd-card:has(.fd-d[open]){
+  border-color: var(--accent-line);
+  background: linear-gradient(180deg, rgba(255,255,255,.92) 0%, rgba(244,247,255,.76) 100%);
+  box-shadow: 0 18px 36px -26px rgba(56,87,227,.5), inset 0 1px 0 rgba(255,255,255,.86);
 }
 .fd-tag{
   border: 1px solid var(--accent-line);
@@ -379,11 +384,13 @@ h1{ color: var(--ink); }
 .fd-t{ color: var(--ink); }
 .fd-d summary{ color: var(--accent-press); }
 .fd-d summary:hover{ color: var(--ink); }
-.fd-sum-i{ border-color: var(--accent-line); }
+.fd-sum-i{ border-color: var(--accent-line); background: var(--accent-soft); }
 .fd-sum-i::before, .fd-sum-i::after{ background: var(--accent); }
+.fd-d[open] .fd-sum-i{ background: var(--accent); border-color: var(--accent); }
+.fd-d[open] .fd-sum-i::before{ background: #fff; }
 .fd-body{
   border-top: 1px solid var(--line-2);
-  color: var(--mut);
+  color: #3c4866;
 }
 .fc-end{
   border: 1px dashed var(--accent-line);
@@ -613,28 +620,28 @@ h1{ color: var(--ink); }
 
 /* ---------- dock: soft light glass (ref. 04); geometry stays in dock.css ---------- */
 .tabs .tabs-in{
-  --dock-lens-fill: radial-gradient(ellipse at 27% -25%, rgba(255,255,255,.92), transparent 72%),
-    linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.62));
-  --dock-lens-depth: inset 0 1px 0 rgba(255,255,255,.9), 0 8px 18px -8px rgba(26,36,64,.28);
+  --dock-lens-fill: radial-gradient(ellipse at 27% -25%, rgba(255,255,255,.68), transparent 72%),
+    linear-gradient(180deg, rgba(255,255,255,.58), rgba(255,255,255,.40));
+  --dock-lens-depth: inset 0 1px 0 rgba(255,255,255,.96), 0 8px 18px -8px rgba(26,36,64,.3);
 }
 .tabs .tabs-in::before{
-  background: linear-gradient(180deg, rgba(255,255,255,.82) 0%, rgba(246,248,255,.64) 100%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
-  box-shadow: 0 10px 30px -14px rgba(26,36,64,.34), inset 0 1px 0 rgba(255,255,255,.92), inset 0 -1px 0 rgba(255,255,255,.5);
+  background: linear-gradient(180deg, rgba(255,255,255,.42) 0%, rgba(246,248,255,.26) 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 12px 32px -14px rgba(26,36,64,.38), inset 0 1px 0 rgba(255,255,255,.94), inset 0 -1px 0 rgba(255,255,255,.5);
 }
 .tabs .tabs-in.dock-refracts::before{
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
 }
 .tabs .tabs-in::after{
   border-color: rgba(26,36,64,.10);
-  background: radial-gradient(ellipse at 20% -18%, rgba(255,255,255,.95), transparent 55%),
-    radial-gradient(ellipse at 86% 118%, rgba(56,87,227,.10), transparent 55%);
+  background: radial-gradient(ellipse at 20% -18%, rgba(255,255,255,.72), transparent 55%),
+    radial-gradient(ellipse at 86% 118%, rgba(56,87,227,.08), transparent 55%);
   box-shadow: inset 0 1px rgba(255,255,255,.82), inset 0 -1px rgba(255,255,255,.45);
 }
 .tabs .tabs-in > .tab{
-  color: var(--mut);
+  color: #36425f;
   text-shadow: none;
 }
 .tabs .tabs-in > .tab.on{ color: var(--accent-press); }
@@ -651,9 +658,113 @@ h1{ color: var(--ink); }
     background: linear-gradient(142deg, rgba(255,255,255,.92), rgba(255,255,255,.2) 49%, rgba(56,87,227,.16) 69%, rgba(255,255,255,.72));
   }
 }
+/* iOS / browsers without backdrop-filter: opaque-enough glass so labels stay legible. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .tabs .tabs-in::before{ background: rgba(250,251,255,.96); }
+}
 
 /* ---------- focus visibility on light ---------- */
 :is(#ed-job, #ed-scripts, #scr-settings, #scr-library, #scr-balance, #scr-profile) :is(button, input, a):focus-visible{
   outline: 2px solid var(--accent-line);
   outline-offset: 3px;
+}
+
+/* ---------- profile polish: rounded hero, grouped lists, compact docs ---------- */
+#scr-profile{position:relative}
+#scr-profile .card{border-radius:22px !important}
+#scr-profile > .card{
+  display:flex;align-items:center;gap:14px;
+  padding:16px;
+  border-radius:22px !important;
+  overflow:hidden;
+}
+#scr-profile #pf-avatar{
+  width:54px;height:54px;flex:0 0 54px;
+  display:grid;place-items:center;
+  border-radius:50% !important;
+  font:600 21px/1 var(--studio-mono);
+}
+#scr-profile > .card > div{min-width:0;flex:1}
+#scr-profile #pf-name{display:block;font:600 18px/1.2 var(--studio-display) !important;letter-spacing:-.02em}
+#scr-profile #pf-sub{margin-top:4px;font:400 11px/1.4 var(--studio-mono);color:var(--mut)}
+
+/* параметры: карточка-список с мягкими скруглениями и разделителями */
+#scr-profile .list:not(.docs){
+  border:1px solid var(--line);
+  border-radius:20px;
+  overflow:hidden;
+  background:var(--glass);
+  box-shadow:var(--shadow-soft),inset 0 1px 0 rgba(255,255,255,.72);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+  backdrop-filter:blur(16px) saturate(140%);
+}
+#scr-profile .list:not(.docs) .li{
+  min-height:56px;
+  padding:10px 14px;
+  gap:12px;
+  border-bottom:1px solid var(--line-2);
+}
+#scr-profile .list:not(.docs) .li:last-child{border-bottom:0}
+#scr-profile .list:not(.docs) .li.tappable:active{background:rgba(255,255,255,.56)}
+#scr-profile .list:not(.docs) .ic{
+  width:36px;height:36px;flex:0 0 36px;
+  display:grid;place-items:center;
+  border-radius:12px;
+}
+#scr-profile .list:not(.docs) .ic svg{width:17px;height:17px}
+#scr-profile .list:not(.docs) .txt b{display:block;font-size:15px;font-weight:700;line-height:1.25;color:var(--ink)}
+#scr-profile .list:not(.docs) .txt span{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:var(--mut)}
+#scr-profile .list:not(.docs) .chev{font-size:20px;line-height:1;color:var(--dim)}
+
+/* документы: компактная отдельная карточка, все три строки видны */
+#scr-profile .list.docs{
+  border:1px solid var(--line);
+  border-radius:20px;
+  overflow:hidden;
+  background:var(--glass);
+  box-shadow:var(--shadow-soft),inset 0 1px 0 rgba(255,255,255,.72);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+  backdrop-filter:blur(16px) saturate(140%);
+}
+#scr-profile .docs .li{
+  min-height:48px;
+  padding:7px 12px;
+  gap:10px;
+  border-bottom:1px solid var(--line-2);
+}
+#scr-profile .docs .li:last-child{border-bottom:0}
+#scr-profile .docs .li.tappable:active{background:rgba(255,255,255,.56)}
+#scr-profile .docs .ic{
+  width:30px;height:30px;flex:0 0 30px;
+  display:grid;place-items:center;
+  border-radius:10px;
+}
+#scr-profile .docs .ic svg{width:15px;height:15px}
+#scr-profile .docs .txt b{display:block;font-size:14px;font-weight:600;line-height:1.25;color:var(--ink)}
+#scr-profile .docs .txt span{display:block;margin-top:1px;font-size:12px;line-height:1.3;color:var(--mut)}
+#scr-profile .docs .chev{font-size:19px;line-height:1;color:var(--dim)}
+
+#scr-profile #pf-clear{
+  margin-top:18px;
+  min-height:48px;
+  border-radius:999px !important;
+  border:1px solid rgba(176,42,30,.28);
+  background:rgba(255,255,255,.5);
+  color:var(--bad-ink) !important;
+  font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+#scr-profile #pf-clear:active{background:rgba(255,255,255,.76)}
+#scr-profile .pf-ver{margin:14px 0 0;text-align:center;font:400 11px/1.4 var(--studio-mono);color:var(--mut)}
+#scr-profile .sec{margin:22px 4px 8px;padding-top:0;border-top:0}
+#scr-profile > h1{font-size:clamp(30px,8.4vw,44px);letter-spacing:-.045em}
+#scr-profile > .sub{margin:8px 0 18px}
+
+@media (max-width:350px){
+  #scr-profile > .card{padding:14px;gap:12px}
+  #scr-profile #pf-avatar{width:48px;height:48px;flex-basis:48px;font-size:19px}
+  #scr-profile #pf-name{font-size:16.5px}
+  #scr-profile .list:not(.docs) .li{padding:9px 12px;gap:10px}
+  #scr-profile .list:not(.docs) .ic{width:34px;height:34px;flex-basis:34px;border-radius:11px}
+  #scr-profile .docs .li{padding:7px 10px;gap:9px}
 }

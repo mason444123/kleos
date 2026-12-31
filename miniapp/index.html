@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>KLEOS — монтаж по твоей речи</title>
 <meta name="description" content="Загрузи видео: KLEOS распознает речь, предложит три сценария и смонтирует выбранный с субтитрами.">
-<meta name="theme-color" content="#030303">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#edf0fa">
+<meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="KLEOS">
 <meta property="og:title" content="KLEOS — монтаж по твоей речи">
@@ -273,11 +273,11 @@
   .top #top-profile{width:36px;height:36px;border:1px solid #fff;border-radius:50%;background:#fafafa;color:#111;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
   .top button:focus-visible,#ed-upload :is(button,label):focus-within{outline:2px solid #5ae1c2;outline-offset:3px}
 </style>
-<link rel="stylesheet" href="./studio.css?v=fs-20261231">
+<link rel="stylesheet" href="./studio.css?v=fs-20261231-2">
 <link rel="stylesheet" href="./dock.css?v=fs-b18b7a4">
-<link rel="stylesheet" href="./feed.css?v=car-20261231">
+<link rel="stylesheet" href="./feed.css?v=car-20261231-2">
 <link rel="stylesheet" href="./reels.css?v=reels-7">
-<link rel="stylesheet" href="./theme-v4.css?v=v4-1">
+<link rel="stylesheet" href="./theme-v4.css?v=v4-2">
 <script src="./reels.js?v=reels-7" defer></script>
 <script src="./dock.js?v=fs-b18b7a4" defer></script>
 <style>
@@ -304,7 +304,7 @@
         <div class="hero-create">
           <div class="hc-head">
             <h1 class="hc-title">Создать ролик</h1>
-            <span class="hc-note">речь → три сценария → субтитры</span>
+
           </div>
           <div class="kleos-actions">
             <label class="kleos-action primary" for="file">
@@ -312,7 +312,7 @@
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9m-4-4 4 4-4 4"/></svg>
               <input type="file" id="file" accept="video/*,.mov,.mkv,.webm">
             </label>
-            <button type="button" class="kleos-action secondary" id="btn-chat">В чат бота</button>
+
           </div>
           <p class="kleos-spec">MP4 · MOV · MKV · WEBM · до 180 МБ · до 5 минут</p>
           <div id="up-progress" class="hidden">
@@ -327,10 +327,9 @@
           </div>
           <div class="car-stage">
             <div class="car-rail" id="car-rail" role="list" tabindex="0" aria-label="Карточки: листай свайпом">
-              <article class="car-card" role="listitem" data-slide="0" aria-labelledby="car-t-0">
+              <article class="car-card" role="listitem" tabindex="0" data-slide="0" aria-labelledby="car-t-0">
                 <div class="car-media">
                   <img src="./demo/skin.webp" width="540" height="960" alt="Иллюстрация: мягкая ретушь на портрете, слева — кожа до, справа — после" draggable="false">
-                  <span class="car-kick car-kick--concept">Концепт</span>
                   <span class="car-split" aria-hidden="true"><b>До</b><i>→</i><b>После</b></span>
                   <div class="car-info">
                     <h3 class="car-t" id="car-t-0">Мягкая ретушь</h3>
@@ -338,10 +337,9 @@
                   </div>
                 </div>
               </article>
-              <article class="car-card" role="listitem" data-slide="1" aria-labelledby="car-t-1">
+              <article class="car-card" role="listitem" tabindex="0" data-slide="1" aria-labelledby="car-t-1">
                 <div class="car-media">
                   <img src="./demo/insert.webp" width="540" height="960" alt="Иллюстрация: ИИ-вставка — слева кадр с кофе, справа в нижнюю часть добавлена вставка с зёрнами" draggable="false">
-                  <span class="car-kick car-kick--concept">Концепт</span>
                   <span class="car-split" aria-hidden="true"><b>До</b><i>→</i><b>После</b></span>
                   <div class="car-info">
                     <h3 class="car-t" id="car-t-1">ИИ-вставки</h3>
@@ -349,10 +347,9 @@
                   </div>
                 </div>
               </article>
-              <article class="car-card" role="listitem" data-slide="2" aria-labelledby="car-t-2">
+              <article class="car-card" role="listitem" tabindex="0" data-slide="2" aria-labelledby="car-t-2">
                 <div class="car-media">
                   <img src="./demo/captions-clean.webp" width="540" height="960" alt="Иллюстрация: слева кадр без субтитров, справа тот же кадр с субтитрами «Снимаю на телефон»" draggable="false">
-                  <span class="car-kick">Есть в KLEOS</span>
                   <span class="car-split" aria-hidden="true"><b>До</b><i>→</i><b>После</b></span>
                   <div class="car-info">
                     <h3 class="car-t" id="car-t-2">Субтитры</h3>
@@ -375,7 +372,7 @@
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
             </button>
           </div>
-          <p class="car-foot">Изображения — сгенерированные иллюстрации результата. «Мягкая ретушь» и «ИИ-вставки» — концепт, пока недоступны.</p>
+          <p class="car-foot">«Мягкая ретушь» и «ИИ-вставки» пока в разработке.</p>
         </section>
         <section class="feed" id="feed" aria-label="Рекомендации">
           <div class="fd-head">
@@ -391,7 +388,7 @@
           <article class="fd-card" data-cat="shoot">
             <div class="fd-top"><span class="fd-tag">Первые секунды</span></div>
             <h3 class="fd-t">Не начинай с «Привет, сегодня расскажу»</h3>
-            <details class="fd-d" open><summary><span class="fd-sum-t">Практика</span><span class="fd-sum-i" aria-hidden="true"></span></summary><div class="fd-body">Первые 3 секунды решают, останется ли зритель. Начни с утверждения, цифры или вопроса, который заставляет досмотреть: «Три ошибки в talking-head, из-за которых вас пролистывают». Убери приветствие и рассказ о себе — они уходят в конец или вырезаются. Запиши два варианта первого предложения и выбери то, что понятно без контекста.</div></details>
+            <details class="fd-d"><summary><span class="fd-sum-t">Практика</span><span class="fd-sum-i" aria-hidden="true"></span></summary><div class="fd-body">Первые 3 секунды решают, останется ли зритель. Начни с утверждения, цифры или вопроса, который заставляет досмотреть: «Три ошибки в talking-head, из-за которых вас пролистывают». Убери приветствие и рассказ о себе — они уходят в конец или вырезаются. Запиши два варианта первого предложения и выбери то, что понятно без контекста.</div></details>
           </article>
           <article class="fd-card" data-cat="shoot">
             <div class="fd-top"><span class="fd-tag">Съёмка</span></div>
@@ -443,11 +440,13 @@
             <span class="job-kicker">Монтаж</span>
             <span class="job-status" id="job-status">В очереди</span>
           </div>
-          <div id="job-stage">В очереди</div>
+          <div id="job-stage" aria-live="polite">В очереди</div>
           <div class="job-montage" aria-hidden="true">
             <span class="jm-clip jm-video"></span>
             <span class="jm-clip jm-speech"></span>
             <span class="jm-clip jm-subs"></span>
+            <span class="jm-reel jm-r1"></span>
+            <span class="jm-reel jm-r2"></span>
             <span class="jm-playhead"></span>
           </div>
           <div class="meta" id="job-meta"></div>
@@ -670,10 +669,10 @@
     <section class="screen" id="scr-profile">
       <h1>Профиль</h1>
       <p class="sub">Настройки аккаунта, шрифты и справка.</p>
-      <div class="card glass" style="display:flex;align-items:center;gap:12px">
-        <div class="logo" style="width:46px;height:46px;border-radius:15px;font-size:20px" id="pf-avatar">K</div>
-        <div style="flex:1">
-          <b id="pf-name" style="font-size:16px">Пользователь</b>
+      <div class="card glass">
+        <div class="logo" id="pf-avatar">K</div>
+        <div>
+          <b id="pf-name">Пользователь</b>
           <div class="meta" id="pf-sub">KLEOS · внутренняя бета</div>
         </div>
       </div>
@@ -685,13 +684,13 @@
         <div class="li tappable" data-stub="Поддержка скоро"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="txt"><b>Поддержка</b><span>Написать в @KLEOSAibot</span></div><div class="chev">›</div></div>
       </div>
       <div class="sec">Документы</div>
-      <div class="list glass">
+      <div class="list glass docs">
         <div class="li tappable" data-stub="Оферта — заглушка"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></div><div class="txt"><b>Оферта</b><span>Условия использования</span></div><div class="chev">›</div></div>
         <div class="li tappable" data-stub="Политика — заглушка"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="txt"><b>Конфиденциальность</b><span>Как обрабатываются данные</span></div><div class="chev">›</div></div>
         <div class="li tappable" data-stub="Партнёрка — скоро"><div class="ic"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="txt"><b>Партнёрка</b><span>Приглашай друзей, получай заезды</span></div><div class="chev">›</div></div>
       </div>
       <button class="ghost" id="pf-clear" style="margin-top:16px;color:#f0a08a">Сбросить локальные данные</button>
-      <p class="meta" style="text-align:center;margin-top:14px">KLEOS · beta · v0.2</p>
+      <p class="meta pf-ver">KLEOS · beta · v0.2</p>
     </section>
   </main>
 
@@ -702,7 +701,7 @@
       <button class="tab" data-go="library">
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Мои ролики</button>
       <button class="tab" data-go="balance">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h5a2 2 0 0 1 0 4h-4a2 2 0 0 0 0 4h5"/></svg>Баланс</button>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v12M15 8.5c-.7-.9-1.7-1.3-3-1.3-1.8 0-3 1-3 2.4 0 3.4 6 1.4 6 4.8 0 1.4-1.2 2.4-3 2.4-1.4 0-2.6-.5-3.4-1.5"/></svg>Баланс</button>
       <button class="tab" data-go="profile">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Профиль</button>
     </div>
@@ -737,7 +736,7 @@
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
       </button>
     </div>
-    <p class="car-foot">Сгенерированные иллюстрации результата, а не кадры из роликов. «Мягкая ретушь» и «ИИ-вставки» — концепт, в KLEOS пока недоступны. Субтитры уже работают.</p>
+    <p class="car-foot">«Мягкая ретушь» и «ИИ-вставки» пока в разработке. Субтитры уже работают.</p>
   </div>
 </div>
 
@@ -787,7 +786,7 @@ tg?.ready?.();
   }
 })();
 for (const setColor of ["setHeaderColor", "setBackgroundColor", "setBottomBarColor"]){
-  try { tg?.[setColor]?.("#030303"); } catch (_) {}
+  try { tg?.[setColor]?.("#edf0fa"); } catch (_) {}
 }
 const $ = id => document.getElementById(id);
 const qs = (s, el=document) => el.querySelector(s);
@@ -894,7 +893,8 @@ function go(name){
   state.screen = name;
   for (const s of SCREENS) $("scr-"+s).classList.toggle("on", s === name);
   qsa(".tab").forEach(b => b.classList.toggle("on", b.dataset.go === name));
-  window.scrollTo({top:0, behavior:"instant"});
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({top:0, behavior:name === "editor" && !reduce ? "smooth" : "instant"});
   if (name === "library") loadLibrary();
   if (name === "balance") refreshBalance();
 }
@@ -952,6 +952,37 @@ $("dl").addEventListener("click", () => trackEvent("export_clicked"));
   const list = $("fd-list"); if (!list) return;
   const cards = qsa(".fd-card", list);
   const btns = qsa("[data-filter]");
+  // Native details remains the source of truth; JS only animates the body.
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  cards.forEach(card => {
+    const details = card.querySelector("details.fd-d");
+    const summary = details?.querySelector("summary");
+    const body = details?.querySelector(".fd-body");
+    if (!details || !summary || !body || !body.animate) return;
+    let animation = null;
+    let expanded = details.open;
+    summary.addEventListener("click", e => {
+      e.preventDefault();
+      expanded = !expanded;
+      if (animation) { animation.cancel(); animation = null; }
+      if (motion.matches) { details.open = expanded; return; }
+      details.open = true;
+      const target = body.scrollHeight;
+      const current = body.getBoundingClientRect().height;
+      const from = expanded && current >= target - 1 ? 0 : current;
+      animation = body.animate(
+        [{height: from + "px", opacity: expanded ? 0 : 1, overflow: "hidden"},
+         {height: (expanded ? target : 0) + "px", opacity: expanded ? 1 : 0, overflow: "hidden"}],
+        {duration: 260, easing: "cubic-bezier(.22,1,.36,1)"}
+      );
+      const active = animation;
+      active.onfinish = () => {
+        if (animation !== active) return;
+        details.open = expanded;
+        animation = null;
+      };
+    });
+  });
   btns.forEach(b => b.addEventListener("click", () => {
     const f = b.dataset.filter;
     btns.forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", on ? "true" : "false"); });
@@ -1583,10 +1614,7 @@ function togglePlay(videoId){
 $("btn-preview").onclick = () => togglePlay("src-video");
 $("pv-play").onclick = () => togglePlay("pv-video");
 
-$("btn-chat").onclick = () => {
-  try { tg?.close?.(); } catch(e){}
-  toast("Открой @KLEOSAibot и пришли видео в чат");
-};
+
 $("new-job").onclick = () => { clearJob(); showEd("upload"); };
 $("back-btn").onclick = () => { clearJob(); showEd("upload"); };
 $("btn-favorite").onclick = () => toast("Избранное — в следующей версии");
@@ -1657,26 +1685,36 @@ $("render-btn").onclick = doRender;
   const mNext = document.getElementById("car-m-next");
   const SLIDES = [
     {
-      title: "Мягкая ретушь", kick: "Концепт",
+      title: "Мягкая ретушь", kick: "",
       img: "./demo/skin.webp",
       alt: "Иллюстрация: мягкая ретушь на портрете, слева — кожа до, справа — после",
-      note: "Так может выглядеть мягкая ретушь: кожа ровнее, черты лица и текстура сохранены. Это сгенерированная иллюстрация, а не результат KLEOS — функция пока в разработке."
+      note: "Иллюстрация: слева кожа до ретуши, справа — после. Мягкая ретушь пока в разработке."
     },
     {
-      title: "ИИ-вставки", kick: "Концепт",
+      title: "ИИ-вставки", kick: "",
       img: "./demo/insert.webp",
       alt: "Иллюстрация: ИИ-вставка — слева кадр с кофе, справа в нижнюю часть добавлена вставка с зёрнами",
-      note: "Так может выглядеть ИИ-вставка по смыслу речи: второй план с зёрнами поверх кадра. Это сгенерированная иллюстрация, а не результат KLEOS — функция пока в разработке."
+      note: "Иллюстрация: кадр с кофе, справа в нижнюю часть добавлена вставка с зёрнами. ИИ-вставки пока в разработке."
     },
     {
-      title: "Субтитры", kick: "Есть в KLEOS",
+      title: "Субтитры", kick: "",
       img: "./demo/captions-clean.webp",
       alt: "Иллюстрация: слева кадр без субтитров, справа тот же кадр с субтитрами «Снимаю на телефон»",
-      note: "Субтитры по вашей речи: фразами или по словам, с настройкой шрифта и стиля. На карточке — пример подписи в две строки. Изображение — иллюстрация."
+      note: "Субтитры по вашей речи, с настройкой шрифта и стиля."
     }
   ];
   let cur = 0;
   let lastFocus = null;
+  let opening = null; // pointer point that opened the modal (guards double-click)
+  let guard = null;   // pointer point where the modal was closed (blocks click-through)
+  const reduceMotion = () => {
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; }
+  };
+  const pointOf = e => {
+    if (e && typeof e.clientX === "number" && (e.clientX || e.clientY)) return { x: e.clientX, y: e.clientY };
+    return null;
+  };
+  const nearPoint = (x, y, g, ms) => !!g && (performance.now() - g.t) < ms && Math.abs(x - g.x) <= 24 && Math.abs(y - g.y) <= 24;
 
   function setActive(i){
     cur = Math.max(0, Math.min(SLIDES.length - 1, i));
@@ -1694,7 +1732,7 @@ $("render-btn").onclick = doRender;
   function goTo(i, smooth){
     const n = Math.max(0, Math.min(SLIDES.length - 1, i));
     const left = cards[n].offsetLeft - cards[0].offsetLeft;
-    rail.scrollTo({ left, behavior: smooth === false ? "auto" : "smooth" });
+    rail.scrollTo({ left, behavior: (smooth === false || reduceMotion()) ? "auto" : "smooth" });
     setActive(n);
   }
   function nearest(){
@@ -1719,12 +1757,16 @@ $("render-btn").onclick = doRender;
   rail.addEventListener("keydown", e => {
     if (e.key === "ArrowRight"){ e.preventDefault(); goTo(cur + 1); }
     else if (e.key === "ArrowLeft"){ e.preventDefault(); goTo(cur - 1); }
-    else if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openView(cur, rail); }
+    else if (e.key === "Enter" || e.key === " "){
+      e.preventDefault();
+      const card = e.target.closest && e.target.closest(".car-card");
+      openView(card ? Number(card.dataset.slide) : cur, card || rail);
+    }
   });
   rail.addEventListener("click", e => {
     const c = e.target.closest(".car-card");
     if (!c) return;
-    openView(Number(c.dataset.slide), c);
+    openView(Number(c.dataset.slide), c, e);
   });
 
   function renderModal(i){
@@ -1738,17 +1780,27 @@ $("render-btn").onclick = doRender;
     mPrev.disabled = i === 0;
     mNext.disabled = i === SLIDES.length - 1;
   }
-  function openView(i, from){
+  function openView(i, from, ev){
     cur = i;
     lastFocus = from || document.activeElement;
+    const p = pointOf(ev);
+    opening = p ? { x: p.x, y: p.y, t: performance.now() } : null;
     renderModal(i);
     modal.classList.remove("hidden");
     document.documentElement.style.overflow = "hidden";
     document.getElementById("car-close").focus({ preventScroll: true });
     if (window.Telegram?.WebApp?.HapticFeedback) { try { tg?.HapticFeedback?.impactOccurred?.("light"); } catch(e){} }
   }
-  function closeView(){
+  function closeView(ev){
     if (modal.classList.contains("hidden")) return;
+    const p = pointOf(ev);
+    let g = p;
+    if (!g){
+      const r = document.getElementById("car-close").getBoundingClientRect();
+      g = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+    guard = { x: g.x, y: g.y, t: performance.now() };
+    opening = null;
     modal.classList.add("hidden");
     document.documentElement.style.overflow = "";
     goTo(cur, false);
@@ -1760,15 +1812,45 @@ $("render-btn").onclick = doRender;
     cur = n;
     renderModal(cur);
   }
+  function modalFocusables(){
+    return [...modal.querySelectorAll("button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])")]
+      .filter(el => el.getClientRects().length > 0);
+  }
+  // Swallow the second click of a fast double-click: it must neither close the
+  // just-opened modal nor fall through to the page under the just-closed one.
+  document.addEventListener("click", e => {
+    const x = e.clientX, y = e.clientY;
+    if (!modal.classList.contains("hidden")){
+      if (nearPoint(x, y, opening, 400)){ e.preventDefault(); e.stopPropagation(); }
+    } else if (nearPoint(x, y, guard, 400)){
+      guard = null;
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
   document.getElementById("car-close").addEventListener("click", closeView);
   mPrev.addEventListener("click", () => stepModal(-1));
   mNext.addEventListener("click", () => stepModal(1));
-  modal.addEventListener("click", e => { if (e.target === modal) closeView(); });
+  modal.addEventListener("click", e => { if (e.target === modal) closeView(e); });
+  document.addEventListener("focusin", e => {
+    if (modal.classList.contains("hidden")) return;
+    if (!modal.contains(e.target)) document.getElementById("car-close").focus({ preventScroll: true });
+  });
   document.addEventListener("keydown", e => {
     if (modal.classList.contains("hidden")) return;
     if (e.key === "Escape") closeView();
     else if (e.key === "ArrowRight") stepModal(1);
     else if (e.key === "ArrowLeft") stepModal(-1);
+    else if (e.key === "Tab"){
+      const f = modalFocusables();
+      if (!f.length){ e.preventDefault(); return; }
+      const first = f[0], last = f[f.length - 1], a = document.activeElement;
+      if (e.shiftKey){
+        if (a === first || !modal.contains(a)){ e.preventDefault(); last.focus(); }
+      } else if (a === last || !modal.contains(a)){
+        e.preventDefault(); first.focus();
+      }
+    }
   });
   setActive(0);
 })();

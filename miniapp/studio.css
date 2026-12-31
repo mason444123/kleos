@@ -265,17 +265,39 @@ main { padding-bottom: 112px; padding-bottom: calc(112px + env(safe-area-inset-b
 #ed-job[data-status="rendering"] .job-status::before,
 #ed-job[data-status="planning"] .job-status::before,
 #ed-job[data-status="transcribing"] .job-status::before { animation: jm-pulse 1.2s ease-in-out infinite; }
-.job-montage { position: relative; display: flex; gap: 6px; height: 96px; margin: 16px 0 12px; padding: 8px; border: 1px solid var(--studio-line); border-radius: 3px; background: var(--studio-grid) #080808; overflow: hidden; }
-.jm-clip { position: relative; flex: 1; border: 1px solid var(--studio-edge); background: linear-gradient(180deg, #161616, #0a0a0a); overflow: hidden; }
-.jm-clip::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.09) 50%, transparent 80%); transform: translateX(-100%); animation: jm-scan 1.9s linear infinite; }
+.job-montage { position: relative; display: flex; gap: 6px; height: 160px; margin: 16px 0 12px; padding: 8px; border: 1px solid var(--studio-line); border-radius: 3px; background: var(--studio-grid) #080808; overflow: hidden; }
+.jm-clip { position: relative; flex: 1; border: 1px solid var(--studio-edge); background: linear-gradient(180deg, #161616, #0a0a0a); overflow: hidden; animation: none; }
+.jm-clip::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 22%, rgba(56,87,227,.42) 48%, rgba(190,205,255,.16) 53%, transparent 78%); transform: translateX(-100%); animation: none; }
 .jm-clip::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 10px; height: 5px; background: var(--studio-edge); }
 .jm-video::after { right: 40%; }
 .jm-speech::after { left: 22%; right: 22%; background: var(--studio-muted); }
 .jm-subs::after { left: 30%; right: 30%; background: var(--studio-paper); }
-.jm-playhead { position: absolute; top: 0; bottom: 0; left: 8%; width: 1px; background: var(--studio-paper); box-shadow: 0 0 0 1px #000; animation: jm-play 3.4s var(--studio-ease) infinite alternate; }
-@keyframes jm-scan { to { transform: translateX(100%); } }
+.jm-playhead { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--studio-paper); box-shadow: 0 0 0 1px #000; animation: none; }
+@keyframes jm-glint {
+  0% { opacity: 0; transform: translateX(-100%); }
+  15%, 85% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(100%); }
+}
+@keyframes jm-drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @keyframes jm-play { from { left: 8%; } to { left: 92%; } }
 @keyframes jm-pulse { 50% { opacity: .25; } }
+.jm-reel { position:absolute; top:-40%; left:-48px; width:48px; height:180%; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(56,87,227,.32),transparent); transform:rotate(18deg); opacity:0; animation:none; }
+.jm-r2{animation-delay:-2.5s}
+@keyframes jm-reel{from{left:-48px}to{left:100%}}
+/* Montage strips breathe and glint only while a job is actually being processed.
+   Each strip runs at its own duration and phase so the three never move in lockstep. */
+#ed-job:is([data-status="transcribing"],[data-status="planning"],[data-status="rendering"]) .jm-clip { animation: jm-drift 4.6s ease-in-out infinite; }
+#ed-job:is([data-status="transcribing"],[data-status="planning"],[data-status="rendering"]) .jm-clip::before { animation: jm-glint 3.2s ease-in-out infinite; }
+#ed-job:is([data-status="transcribing"],[data-status="planning"],[data-status="rendering"]) .jm-clip:nth-child(1) { animation-delay: 0s; animation-duration: 4.6s; }
+#ed-job:is([data-status="transcribing"],[data-status="planning"],[data-status="rendering"]) .jm-clip:nth-child(2) { animation-delay: -1.4s; animation-duration: 5.2s; }
+#ed-job:is([data-status="transcribing"],[data-status="planning"],[data-status="rendering"]) .jm-clip:nth-child(3) { animation-delay: -2.8s; animation-duration: 4.1s; }
+#ed-job:is([data-status="transcribing"],[data-status="planning"],[data-status="rendering"]) .jm-clip:nth-child(1)::before { animation-delay: -.2s; animation-duration: 3.2s; }
+#ed-job:is([data-status="transcribing"],[data-status="planning"],[data-status="rendering"]) .jm-clip:nth-child(2)::before { animation-delay: -1.2s; animation-duration: 3.8s; }
+#ed-job:is([data-status="transcribing"],[data-status="planning"],[data-status="rendering"]) .jm-clip:nth-child(3)::before { animation-delay: -2.2s; animation-duration: 3.0s; }
+#ed-job:is([data-status="transcribing"],[data-status="planning"],[data-status="rendering"]) .jm-playhead { animation: jm-play 3.4s var(--studio-ease) infinite alternate; }
+#ed-job:is([data-status="transcribing"],[data-status="planning"],[data-status="rendering"]) .jm-reel { animation: jm-reel 5s linear infinite; opacity: 1; }
+#ed-job[data-status="error"] .job-montage{opacity:.5}
+@media (prefers-reduced-motion:reduce){.jm-clip,.jm-reel,.jm-playhead{animation:none}.jm-reel{opacity:0 !important}}
 #ed-job #job-error:not(:empty) { padding-top: 8px; }
 #up-progress .bar { height: 6px; margin: 16px 0 10px; border-radius: 2px; background: #282828; }
 #up-progress .bar i { border-radius: 1px; background: var(--studio-paper); box-shadow: none; transition: width .32s var(--studio-ease); }
