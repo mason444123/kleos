@@ -445,7 +445,7 @@ h1{ color: var(--ink); }
 #ed-scripts #phrases .ph::before{ color: var(--dim); }
 #ed-scripts #phrases .ph{ color: var(--ink); background: transparent; }
 #ed-scripts #phrases .ph .ph-t{ color: var(--ink); }
-#ed-scripts #phrases .ph.off{ opacity: .78; }
+#ed-scripts #phrases .ph.off{ opacity: 1; }
 #ed-scripts #phrases .ph.off .ph-t{ color: var(--mut); }
 #ed-scripts #phrases .ph:active{ background: rgba(255,255,255,.5); }
 #ed-scripts #phrases .tchk{
