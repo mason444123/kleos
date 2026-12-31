@@ -875,7 +875,9 @@ function saveLocal(){
   localStorage.setItem("kleos_drives", String(state.drives));
 }
 function loadLocal(){
-  const j = localStorage.getItem("kleos_job"); if (j) state.job = j;
+  // A fresh launch/reload always starts on the "Создать ролик" home.
+  // kleos_job is intentionally NOT restored here: the old editor must never
+  // auto-open. Continuation is explicit from "Мои ролики".
   try { const st = JSON.parse(localStorage.getItem("kleos_style")||"null"); if (st) Object.assign(state.style, st); } catch(e){}
   const d = localStorage.getItem("kleos_drives"); if (d !== null) state.drives = Number(d) || 0;
   renderDrives();
@@ -1312,6 +1314,8 @@ function renderLibrary(){
     const [stLabel, stCls] = statusMap[j.status] || ["В работе","run"];
     const date = new Date((j.updated || j.created || 0)*1000);
     const dateStr = isNaN(date) ? "" : date.toLocaleDateString("ru-RU",{day:"2-digit",month:"short"}) + " · " + date.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+    const unfinished = j.status !== "done" && j.status !== "error";
+    const openLabel = unfinished ? "Продолжить" : "Открыть";
     card.innerHTML = `
       <div class="thumb">${j.render && j.render.poster ? `<img src="${API + j.render.poster}" alt="" loading="lazy" decoding="async">` : `<div class="ph">9:16</div>`}</div>
       <div class="inf">
@@ -1321,7 +1325,7 @@ function renderLibrary(){
         ${j.error ? `<div class="err" style="margin-top:4px">${String(j.error).slice(0,90)}</div>` : ""}
       </div>
       <div style="display:flex;flex-direction:column;gap:6px">
-        <button class="icon-btn" data-open="${j.job_id}" aria-label="Открыть"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button class="icon-btn" data-open="${j.job_id}" aria-label="${openLabel}" title="${openLabel}"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
         <button class="icon-btn danger" data-del="${j.job_id}" aria-label="Удалить"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>
       </div>`;
     box.appendChild(card);
@@ -1622,29 +1626,15 @@ $("render-btn").onclick = doRender;
   renderDrives();
   const u = tg?.initDataUnsafe?.user;
   if (u){ $("pf-name").textContent = [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || "Пользователь"; $("pf-avatar").textContent = (u.first_name || "K")[0].toUpperCase(); }
-  if (state.job){
-    try {
-      const st = await (await api("/api/jobs/"+state.job)).json();
-      if (st.status === "ready" || st.status === "done") await loadScripts();
-      else startPoll();
-      try {
-        const ss = await (await api("/api/jobs/"+state.job+"/style")).json();
-        if (ss.style && Object.keys(ss.style).length) {
-          const a = ss.style;
-          if (a.color) state.style.color = a.color;
-          if (a.font) state.style.font = a.font;
-          if (a.uppercase != null) state.style.upper = !!a.uppercase;
-          if (a.bold != null) state.style.bold = !!a.bold;
-          if (a.italic != null) state.style.italic = !!a.italic;
-          syncSettingsUI();
-        }
-      } catch(e){}
-    } catch(e){
-      clearJob(); showEd("upload");
-    }
-  } else {
-    showEd("upload");
-  }
+  // Never auto-enter an old editor on boot, even if kleos_job is present.
+  // Do not clear server jobs or stored ids: an unfinished job stays available
+  // in "Мои ролики" and is opened only by an explicit tap.
+  state.job = null;
+  clearInterval(state.poll); state.poll = null;
+  clearInterval(state.renderPoll); state.renderPoll = null;
+  state.summary = null;
+  go("editor");
+  showEd("upload");
 })();
 
 (function initCarousel(){
