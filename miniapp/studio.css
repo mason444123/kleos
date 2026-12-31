@@ -422,6 +422,9 @@ main { padding-bottom: 112px; padding-bottom: calc(112px + env(safe-area-inset-b
 @media (max-width: 699px) {
   #scr-settings .phone { width: min(100% - 32px, 176px); width: min(100% - 32px, 176px, 24svh); }
   #ed-scripts .phone { width: min(100% - 32px, 205px); width: min(100% - 32px, 205px, 40svh); }
+  #ed-scripts .phone { width: 100%; width: min(100%, 430px); }
+  #ed-scripts #result-box { padding-inline: 0; }
+  #ed-scripts #result { width: 100%; height: auto; aspect-ratio: 9 / 16; max-height: none; object-fit: contain; }
 }
 @media (max-width: 355px) {
   #ed-scripts .row, #scr-settings > .row { flex-wrap: wrap; }
