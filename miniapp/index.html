@@ -79,6 +79,17 @@
   .row>*{flex:1}
   .meta{color:var(--mut);font-size:12.5px;line-height:1.45}
   .err{color:#f0a08a;font-size:12.5px}
+  .dlv{margin-top:10px}
+  .dlv-row{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mut);padding:3px 0}
+  .dlv-row .dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:#6b6b6b}
+  .dlv-row.sent .dot{background:#78c88c}
+  .dlv-row.failed .dot,.dlv-row.unknown .dot{background:#f0a08a}
+  .dlv-row.sending .dot{background:var(--amber-hi)}
+  .dlv-note{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.4}
+  .dlv-note.warn{color:var(--amber-hi)}
+  .dlv-note.bad{color:#f0a08a}
+  .dlv-note.ok{color:#9fe0b0}
+
   /* ---- dock ---- */
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;
     padding:0 0 var(--safe-bottom);pointer-events:none}
@@ -202,7 +213,7 @@
   .stat2 .box span{font-size:12px;color:var(--mut)}
   .vcard{display:flex;gap:12px;padding:12px;border-radius:20px;margin:10px 0;align-items:center}
   .vcard .thumb{width:58px;height:84px;border-radius:14px;background:#000;overflow:hidden;flex:0 0 auto;position:relative;border:1px solid var(--line)}
-  .vcard .thumb video{width:100%;height:100%;object-fit:cover}
+  .vcard .thumb img{width:100%;height:100%;object-fit:cover;display:block}
   .vcard .thumb .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:11px;background:radial-gradient(circle at 50% 26%,#222222,#101010)}
   .vcard .inf{flex:1;min-width:0}
   .vcard .inf b{display:block;font-size:14.5px;font-weight:700;margin-bottom:3px}
@@ -265,8 +276,8 @@
 <link rel="stylesheet" href="./studio.css?v=fs-b18b7a4">
 <link rel="stylesheet" href="./dock.css?v=fs-b18b7a4">
 <link rel="stylesheet" href="./feed.css?v=car-20261231">
-<link rel="stylesheet" href="./reels.css?v=reels-2">
-<script src="./reels.js?v=reels-2" defer></script>
+<link rel="stylesheet" href="./reels.css?v=reels-6">
+<script src="./reels.js?v=reels-6" defer></script>
 <script src="./dock.js?v=fs-b18b7a4" defer></script>
 <style>
   /* Telegram safe area (JS vars) must also clear studio.css paddings. */
@@ -425,13 +436,19 @@
           </div>
         </section>
       </div>
-      <div id="ed-job" class="hidden">
-        <div class="card glass">
-          <div style="display:flex;justify-content:space-between;align-items:baseline">
-            <div id="job-stage" style="font-weight:700;font-size:15px">В очереди</div>
-            <div class="meta" id="job-pct">0%</div>
+      <div id="ed-job" class="hidden" data-status="queued">
+        <div class="card glass job-card">
+          <div class="job-top">
+            <span class="job-kicker">Монтаж</span>
+            <span class="job-status" id="job-status">В очереди</span>
           </div>
-          <div class="bar"><i id="job-bar" style="width:4%"></i></div>
+          <div id="job-stage">В очереди</div>
+          <div class="job-montage" aria-hidden="true">
+            <span class="jm-clip jm-video"></span>
+            <span class="jm-clip jm-speech"></span>
+            <span class="jm-clip jm-subs"></span>
+            <span class="jm-playhead"></span>
+          </div>
           <div class="meta" id="job-meta"></div>
           <div class="err" id="job-error"></div>
           <button class="ghost hidden" id="job-refresh" type="button" style="margin-top:10px">Обновить статус</button>
@@ -467,7 +484,7 @@
         <div class="sec">Фразы — тап, чтобы вычеркнуть</div>
         <div id="phrases"></div>
         <div class="row" style="margin-top:12px">
-          <button class="cta" id="render-btn" style="flex:2">Рендер с субтитрами</button>
+          <button class="cta" id="render-btn" style="flex:2">Собрать ролик</button>
           <button class="cta sec-cta" id="btn-settings-2" style="flex:1">Стиль</button>
         </div>
         <p class="meta" id="render-eta" style="margin-top:8px"></p>
@@ -476,6 +493,13 @@
           <div class="row" style="margin-top:10px">
             <a id="dl" class="ghost" download style="text-decoration:none">Скачать MP4</a>
             <button class="ghost" id="btn-favorite">В избранное</button>
+          </div>
+          <button class="cta" id="btn-send" type="button" style="margin-top:10px">Получить в Telegram</button>
+          <div class="dlv hidden" id="dlv-box" aria-live="polite">
+            <div class="dlv-row" id="dlv-video"><i class="dot"></i><span>Видео</span></div>
+            <div class="dlv-row" id="dlv-doc"><i class="dot"></i><span>Документ</span></div>
+            <div class="dlv-note" id="dlv-note"></div>
+            <button class="ghost hidden" id="dlv-retry" type="button" style="margin-top:8px">Повторить отправку документа</button>
           </div>
         </div>
         <button class="ghost" id="back-btn" style="margin-top:10px">Новое видео</button>
@@ -582,7 +606,7 @@
           <button data-z="sharp" class="on">Резкий на склейке</button>
           <button data-z="smooth">Плавный</button>
         </div>
-        <p class="meta" style="margin-top:12px">Зум применяется при рендере. Если хочешь — сначала прогоним на коротком варианте.</p>
+        <p class="meta" style="margin-top:12px">В превью — статичное приближение 1.12×. При рендере «резкий» держит кадр до склейки, «плавный» приближает и возвращает внутри фразы.</p>
       </div>
       <div class="pane" data-pane="uhd">
         <div class="card glass">
@@ -769,7 +793,8 @@ const qs = (s, el=document) => el.querySelector(s);
 const qsa = (s, el=document) => [...el.querySelectorAll(s)];
 
 const state = {
-  job: null, variant: "short", summary: null, poll: null, renderPoll: null,
+  job: null, variant: "short", summary: null, poll: null, renderPoll: null, rendering: false,
+  sending: null, sendJob: null, delivery: null,
   jobs: [], screen: "editor", settingsFrom: "editor", refreshing: false,
   style: {
     font: "dejavu", size: 100, bold: false, italic: false, upper: false,
@@ -932,6 +957,19 @@ $("dl").addEventListener("click", () => trackEvent("export_clicked"));
   }));
 })();
 
+const JOB_STATUS_LABELS = {
+  new:"Новое", uploading:"Загрузка", queued:"В очереди", transcribing:"Распознавание речи",
+  planning:"Сборка плана", ready:"Сценарии готовы", rendering:"Рендер", done:"Готово", error:"Ошибка"
+};
+function setJobStatus(j){
+  const status = (j && j.status) || "queued";
+  const box = $("ed-job");
+  if (box) box.dataset.status = status;
+  const chip = $("job-status");
+  if (chip) chip.textContent = JOB_STATUS_LABELS[status] || status;
+  const stage = $("job-stage");
+  if (stage) stage.textContent = (j && j.stage) || JOB_STATUS_LABELS[status] || status;
+}
 function showJobRefresh(message, note){
   if (message != null) $("job-error").textContent = message;
   const nt = $("job-refresh-note");
@@ -958,7 +996,7 @@ async function refreshJobStatus(){
       hideJobRefresh();
       await loadScripts(); // GET summary only; opens scenarios if they load
     } else if (j.status === "error"){
-      $("job-stage").textContent = j.stage || "Ошибка обработки";
+      setJobStatus(j);
       $("job-error").textContent = j.error || "Обработка завершилась с ошибкой.";
       showJobRefresh(null, "Это только проверка статуса: обработка не перезапустится автоматически. Сохранённое видео не удаляется.");
     } else {
@@ -981,10 +1019,8 @@ async function startPoll(){
       const r = await api("/api/jobs/"+state.job);
       const j = await r.json();
       hideJobRefresh();
-      $("job-bar").style.width = Math.max(4, Math.min(100, (j.progress||0)*100))+"%";
-      $("job-pct").textContent = Math.round((j.progress||0)*100)+"%";
+      setJobStatus(j);
       const pos = j.position ? `Позиция в очереди: ${j.position}. ` : "";
-      $("job-stage").textContent = j.stage || j.status;
       $("job-meta").textContent = pos + (j.eta_seconds!=null ? "Осталось "+fmtEta(j.eta_seconds)+"." : "");
       if (j.error) $("job-error").textContent = j.error;
       if (j.status === "ready" || j.status === "done"){
@@ -1013,9 +1049,10 @@ async function loadScripts(){
     showEd("scripts");
     setupSourceVideo();
     applyPreview();
+    if (state.summary.render) refreshDelivery(state.job); else resetDeliveryUI();
     return true;
   } catch(e){
-    showEd("job"); $("job-stage").textContent = "Сценарии ещё не готовы";
+    showEd("job"); setJobStatus({status:"queued", stage:"Сценарии ещё не готовы"});
     showJobRefresh("Не удалось загрузить сценарии: " + e.message, "Обновление только проверит статус текущей задачи: файл не загружается заново, новый рендер не запускается.");
     return false;
   }
@@ -1057,9 +1094,14 @@ function renderScripts(){
   }
   const rv = s.render;
   if (rv){
-    $("result").src = API + rv.url;
+    const res = $("result");
+    if (res.dataset.src !== rv.url){ res.src = API + rv.url; res.dataset.src = rv.url; }
+    if (rv.poster){ res.poster = API + rv.poster; res.dataset.poster = rv.poster; }
+    else if (res.dataset.poster){ res.removeAttribute("poster"); res.dataset.poster = ""; }
     $("result-box").classList.remove("hidden");
     $("dl").href = API + rv.url;
+    if (state.delivery && state.delivery.job !== state.job){ state.delivery = null; }
+    if (state.delivery) renderDelivery(state.delivery); else resetDeliveryUI();
   } else {
     $("result-box").classList.add("hidden");
   }
@@ -1078,11 +1120,125 @@ async function togglePhrase(pid, currentlyActive){
   } catch(e){ toast(e.message); }
 }
 
-async function doRender(){
-  $("render-btn").disabled = true;
-  $("render-eta").textContent = "Сохраняю стиль и ставлю в очередь…";
+/* ---- Telegram delivery: POST /send + GET /delivery (single-flight, no silent retry) ---- */
+const DLV_LABEL = {pending:"ожидает", sending:"отправляется…", sent:"отправлено", failed:"ошибка", unknown:"неизвестно", blocked:"заблокировано"};
+function dlvPart(row, part){
+  const p = row[part] || {};
+  const st = p.state || "pending";
+  const el = $(part === "video" ? "dlv-video" : "dlv-doc");
+  if (!el) return;
+  el.className = "dlv-row " + st;
+  el.lastElementChild.textContent = (part === "video" ? "Видео" : "Документ") + " — " + (DLV_LABEL[st] || st)
+    + (st === "failed" && p.error ? ": " + p.error : "");
+}
+function resetDeliveryUI(){
+  const box = $("dlv-box"); if (!box) return;
+  box.classList.add("hidden");
+  $("dlv-retry").classList.add("hidden");
+  $("btn-send").disabled = false;
+  $("btn-send").textContent = "Получить в Telegram";
+  $("dlv-note").textContent = ""; $("dlv-note").className = "dlv-note";
+}
+function renderDelivery(row, note){
+  if (!row){ return; }
+  const box = $("dlv-box"); box.classList.remove("hidden");
+  dlvPart(row, "video"); dlvPart(row, "document");
+  const st = row.status || "pending";
+  const n = $("dlv-note");
+  const btn = $("btn-send");
+  let text = "", cls = "dlv-note", retry = false, retryLabel = "Повторить отправку";
+  if (st === "sent"){ text = "Готово: видео и документ отправлены тебе в личные сообщения Telegram."; cls += " ok"; }
+  else if (st === "partial"){ text = "Отправлено частично: одна часть уже в Telegram. Повтор дотправит только недостающую."; cls += " warn"; retry = true; retryLabel = "Дописать недостающую часть"; }
+  else if (st === "unknown"){ text = "Исход неизвестен: Telegram не подтвердил доставку. Автоматически не повторяем — проверь личку и нажми кнопку, только если сообщения нет."; cls += " bad"; retry = true; retryLabel = "Повторить, сообщения нет"; }
+  else if (st === "failed"){ text = "Не отправлено. " + ((row.video && row.video.error) || (row.document && row.document.error) || ""); cls += " bad"; retry = row.retryable !== false; }
+  else if (st === "blocked"){ text = "Файл больше лимита Telegram — ничего не отправлено." + ((row.video && row.video.error) ? " " + row.video.error : ""); cls += " bad"; }
+  else if (st === "sending"){ text = "Отправляю…"; }
+  else if (st === "no_render"){ text = "Готовый рендер ещё не создан."; }
+  if (note){ text = note + (text ? " " + text : ""); }
+  n.textContent = text; n.className = cls;
+  const rb = $("dlv-retry");
+  rb.classList.toggle("hidden", !retry);
+  rb.textContent = retryLabel;
+  rb.dataset.mode = (st === "unknown") ? "unknown" : "retry";
+  const busy = st === "sending" || state.sending === state.job;
+  // Sent/blocked/ambiguous/partial rows must not offer a blind resend; partial and
+  // unknown have their own explicit retry button (unknown carries retry_unknown).
+  const locked = st === "sent" || st === "blocked" || retry || (st === "failed" && row.retryable === false);
+  btn.disabled = busy || locked;
+  btn.textContent = busy ? "Отправляю…" : (st === "sent" ? "Отправлено в Telegram" : "Получить в Telegram");
+}
+async function refreshDelivery(jid){
+  if (!jid) return;
   try {
+    const r = await api("/api/jobs/" + encodeURIComponent(jid) + "/delivery");
+    const d = await r.json();
+    if (state.job !== jid) return;
+    state.delivery = { job: jid, ...d };
+    renderDelivery(state.delivery);
+  } catch(e){ /* read-only status probe: keep the last known state */ }
+}
+async function waitDelivery(jid, n){
+  if (n >= 30 || state.job !== jid || state.sending === jid) return;
+  await new Promise(r => setTimeout(r, 2000));
+  if (state.job !== jid || state.sending === jid) return;
+  await refreshDelivery(jid);
+  const st = state.delivery && state.delivery.job === jid ? state.delivery.status : "";
+  if (st === "sending" || st === "pending" || !st) waitDelivery(jid, n + 1);
+}
+async function sendToTelegram(retryUnknown){
+  const jid = state.job; if (!jid) return;
+  if (state.sending === jid) return;               // single-flight: one POST per job at a time
+  state.sending = jid; state.sendJob = jid;
+  const btn = $("btn-send"); btn.disabled = true; btn.textContent = "Отправляю…";
+  $("dlv-box").classList.remove("hidden");
+  if (state.delivery && state.delivery.job === jid) renderDelivery(state.delivery, retryUnknown ? "Повторяю по твоему подтверждению…" : "");
+  let row = null, note = "";
+  try {
+    const r = await api("/api/jobs/" + encodeURIComponent(jid) + "/send", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(retryUnknown === true ? {retry_unknown: true} : {})
+    });
+    row = await r.json();
+    if (row.claimed === false && row.status === "sending"){
+      note = "Отправка уже идёт в другом месте — жду результат.";
+    } else if (row.claimed === false && row.status === "unknown" && retryUnknown === true){
+      note = "Сервер не подтвердил повтор — проверь личку.";
+    }
+  } catch(e){
+    // Ambiguous network outcome of POST /send: never resend on our own; ask the server.
+    note = "Не удалось получить ответ сервера (" + (e.message || "сеть") + ").";
+  }
+  if (state.job === jid && row){ state.delivery = { job: jid, ...row }; renderDelivery(state.delivery, note); }
+  else if (state.job === jid){
+    await refreshDelivery(jid);
+    const n = $("dlv-note");
+    if (n && state.delivery){ n.textContent = (note + " " + n.textContent).trim(); }
+    else if (n){ n.textContent = note + " Статус доставки уточняется."; }
+  }
+  state.sending = null; state.sendJob = null;
+  if (row && row.status === "sending") waitDelivery(jid, 0);
+  if (state.job === jid){ const b = $("btn-send"); b.disabled = false; if (state.delivery) renderDelivery(state.delivery, note); else b.textContent = "Получить в Telegram"; }
+  if (row && row.status === "sent"){ try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch(e){} }
+  if (row && row.status === "unknown"){ try { tg?.HapticFeedback?.notificationOccurred?.("warning"); } catch(e){} }
+}
+$("btn-send").onclick = () => sendToTelegram(false);
+$("dlv-retry").onclick = () => sendToTelegram($("dlv-retry").dataset.mode === "unknown");
+
+async function doRender(){
+  // Guard must run before the first await so a double tap cannot start two renders.
+  if (state.rendering) return;
+  state.rendering = true;
+  const btn = $("render-btn");
+  btn.disabled = true;
+  $("render-eta").textContent = "Сохраняю стиль…";
+  try {
+    if (!confirm("Собрать ролик? Это запустит монтаж и спишет один заезд.")){
+      state.rendering = false; btn.disabled = false;
+      $("render-eta").textContent = "";
+      return;
+    }
     await saveStyle(true);
+    $("render-eta").textContent = "Ставлю в очередь…";
     const r = await api(`/api/jobs/${state.job}/render`, {
       method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"});
     const j = await r.json();
@@ -1091,23 +1247,28 @@ async function doRender(){
     state.renderPoll = setInterval(async () => {
       try {
         const st = await (await api("/api/jobs/"+state.job)).json();
-        $("render-eta").textContent = st.stage + (st.eta_seconds != null ? " · "+fmtEta(st.eta_seconds) : "");
+        $("render-eta").textContent = (st.stage || st.status) + (st.eta_seconds != null ? " · "+fmtEta(st.eta_seconds) : "");
         if (st.status === "done"){
           clearInterval(state.renderPoll);
           state.summary = await (await api("/api/jobs/"+state.job+"/summary")).json();
+          state.delivery = null;
           renderScripts();
+          state.rendering = false;
+          refreshDelivery(state.job);
           $("render-btn").disabled = false;
           $("render-eta").textContent = "Готово.";
           try { tg?.HapticFeedback?.notificationOccurred("success"); } catch(e){}
           if (state.drives > 0){ state.drives -= 1; saveLocal(); renderDrives(); }
         } else if (st.status === "error"){
           clearInterval(state.renderPoll);
+          state.rendering = false;
           $("render-eta").innerHTML = `<span class="err">${st.error || "ошибка рендера"}</span>`;
           $("render-btn").disabled = false;
         }
       } catch(e){}
     }, 3000);
   } catch(e){
+    state.rendering = false;
     $("render-eta").innerHTML = `<span class="err">${e.message}</span>`;
     $("render-btn").disabled = false;
   }
@@ -1125,6 +1286,14 @@ async function loadLibrary(){
     box.innerHTML = `<div class="emptybox glass"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div><b>Не получилось загрузить</b><p>${e.message}</p><button class="ghost" onclick="loadLibrary()">Повторить</button></div>`;
   }
 }
+/* Poster failed to load (403/404/offline): swap to the light CSS placeholder, never the MP4. */
+document.addEventListener("error", e => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.closest(".vcard .thumb")) return;
+  const ph = document.createElement("div"); ph.className = "ph"; ph.textContent = "9:16";
+  img.replaceWith(ph);
+}, true);
+
 function renderLibrary(){
   const jobs = state.jobs;
   $("lib-done").textContent = jobs.filter(j => j.status === "done").length;
@@ -1144,7 +1313,7 @@ function renderLibrary(){
     const date = new Date((j.updated || j.created || 0)*1000);
     const dateStr = isNaN(date) ? "" : date.toLocaleDateString("ru-RU",{day:"2-digit",month:"short"}) + " · " + date.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
     card.innerHTML = `
-      <div class="thumb">${j.render ? `<video src="${API + j.render.url}" muted playsinline preload="metadata"></video>` : `<div class="ph">9:16</div>`}</div>
+      <div class="thumb">${j.render && j.render.poster ? `<img src="${API + j.render.poster}" alt="" loading="lazy" decoding="async">` : `<div class="ph">9:16</div>`}</div>
       <div class="inf">
         <b>${j.selected ? ({short:"Короткий",medium:"Средний",long:"Длинный"}[j.selected]||j.selected) : "Видео"} · ${fmtDur(j.duration)}</b>
         <span>${dateStr}</span>
@@ -1290,6 +1459,12 @@ $("inp-title").oninput = e => {
 
 function applyPreview(){
   const st = state.style;
+  // Preview-only zoom hint: scales the source frame in the phone mockups.
+  // Subtitles (.ovl), the Reels layer and the finished #result video are untouched.
+  for (const id of ["src-video", "pv-video"]){
+    const v = $(id);
+    if (v) v.classList.toggle("pv-zoom", !!st.zoom);
+  }
   const sample = st.upper ? "ТАК БУДУТ ВЫГЛЯДЕТЬ СУБТИТРЫ" : "Так будут выглядеть субтитры";
   for (const [subId, titleId, titleWrapId] of [["ovl-sub","ovl-title-t","ovl-title"],["pv-sub","pv-title-t","pv-title"]]){
     const sub = $(subId), ts = $(titleId), tw = $(titleWrapId);
@@ -1371,7 +1546,8 @@ function styleToApi(){
     margin_v: st.margin,
     bg: st.bg,
     title: st.titleOn ? st.title : "",
-    zoom: st.zoom
+    zoom: !!st.zoom,
+    zoomMode: st.zoomMode === "smooth" ? "smooth" : "sharp"
   };
 }
 async function saveStyle(silent){
@@ -1417,15 +1593,22 @@ $("pf-clear").onclick = () => {
 function clearJob(){ state.job = null; saveLocal(); clearInterval(state.poll); clearInterval(state.renderPoll); state.summary = null; }
 
 qsa("#seg button").forEach(b => b.onclick = async () => {
-  state.variant = b.dataset.v;
-  trackEvent("scenario_selected", state.job);
-  if (state.job){
-    try {
+  // Switching length only selects a prepared plan: no /render POST, no new job.
+  const v = b.dataset.v;
+  if (v === state.variant) return;
+  const prev = state.variant;
+  state.variant = v;
+  try {
+    if (state.job){
       const r = await api(`/api/jobs/${state.job}/select`, {
         method:"POST", headers:{"Content-Type":"application/json"},
         body: JSON.stringify({variant: state.variant})});
       state.summary = await r.json();
-    } catch(e){ toast(e.message); }
+    }
+    trackEvent("scenario_selected", state.job);
+  } catch(e){
+    state.variant = prev;
+    toast(e.message);
   }
   renderScripts();
 });

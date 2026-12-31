@@ -168,6 +168,12 @@ main { padding-bottom: 112px; padding-bottom: calc(112px + env(safe-area-inset-b
   outline-offset: 5px;
   background: #080808;
 }
+/* Preview-only zoom hint: the engine crops the source to 1.12x, so scale only
+   the phone mockup video. Subtitles (.ovl), the Reels layer and the finished
+   #result player must stay untouched. Animation is a static approximation:
+   it matches "sharp" framing, not the per-phrase "smooth" breathe. */
+.phone > video.pv-zoom { transform: scale(1.12); transform-origin: 50% 50%; transition: transform .18s var(--studio-ease); }
+@media (prefers-reduced-motion: reduce) { .phone > video.pv-zoom { transition: none; } }
 :is(#ed-scripts, #scr-settings) .ph-empty {
   background: var(--studio-grid) #0b0b0b;
   padding: 0 16px;
@@ -237,7 +243,7 @@ main { padding-bottom: 112px; padding-bottom: calc(112px + env(safe-area-inset-b
 #ed-scripts #result { display: block; border-radius: 3px !important; max-height: 62vh; }
 #render-eta:empty, #job-meta:empty, #job-error:empty { display: none; }
 #render-eta:not(:empty) { padding: 9px 10px; border-left: 1px solid var(--studio-edge); background: var(--studio-panel); }
-#render-eta:not(:empty)::before, #job-pct::before, #toast::before, #scr-library .st::before {
+#render-eta:not(:empty)::before, #toast::before, #scr-library .st::before {
   content: '';
   display: inline-block;
   width: 6px; height: 6px;
@@ -247,13 +253,35 @@ main { padding-bottom: 112px; padding-bottom: calc(112px + env(safe-area-inset-b
   background: var(--studio-status);
 }
 #render-eta:has(.err)::before { background: var(--studio-error); }
-#ed-job:has(#job-error:not(:empty)) #job-pct::before { background: var(--studio-error); }
-#ed-job > .card { padding-block: 26px; background: var(--studio-grid), var(--studio-panel); }
-#ed-job > .card > div:first-child { gap: 12px; }
-#job-pct { white-space: nowrap; }
+#ed-job > .card { padding-block: 24px; background: var(--studio-grid), var(--studio-panel); }
+.job-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.job-kicker { font: 400 10px/1 var(--studio-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--studio-muted); }
+.job-status { display: inline-flex; align-items: center; gap: 7px; padding: 5px 8px; border: 1px solid var(--studio-edge); border-radius: 3px; font: 400 10px/1 var(--studio-mono); letter-spacing: .04em; color: var(--studio-text); white-space: nowrap; }
+.job-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--studio-status); }
+#ed-job[data-status="error"] .job-status::before { background: var(--studio-error); }
+#ed-job[data-status="done"] .job-status::before,
+#ed-job[data-status="ready"] .job-status::before { background: var(--studio-paper); }
+#ed-job[data-status="rendering"] .job-status::before,
+#ed-job[data-status="planning"] .job-status::before,
+#ed-job[data-status="transcribing"] .job-status::before { animation: jm-pulse 1.2s ease-in-out infinite; }
+.job-montage { position: relative; display: flex; gap: 6px; height: 96px; margin: 16px 0 12px; padding: 8px; border: 1px solid var(--studio-line); border-radius: 3px; background: var(--studio-grid) #080808; overflow: hidden; }
+.jm-clip { position: relative; flex: 1; border: 1px solid var(--studio-edge); background: linear-gradient(180deg, #161616, #0a0a0a); overflow: hidden; }
+.jm-clip::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.09) 50%, transparent 80%); transform: translateX(-100%); animation: jm-scan 1.9s linear infinite; }
+.jm-clip::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 10px; height: 5px; background: var(--studio-edge); }
+.jm-video::after { right: 40%; }
+.jm-speech::after { left: 22%; right: 22%; background: var(--studio-muted); }
+.jm-subs::after { left: 30%; right: 30%; background: var(--studio-paper); }
+.jm-playhead { position: absolute; top: 0; bottom: 0; left: 8%; width: 1px; background: var(--studio-paper); box-shadow: 0 0 0 1px #000; animation: jm-play 3.4s var(--studio-ease) infinite alternate; }
+@keyframes jm-scan { to { transform: translateX(100%); } }
+@keyframes jm-play { from { left: 8%; } to { left: 92%; } }
+@keyframes jm-pulse { 50% { opacity: .25; } }
 #ed-job #job-error:not(:empty) { padding-top: 8px; }
-:is(#ed-job, #up-progress) .bar { height: 6px; margin: 16px 0 10px; border-radius: 2px; background: #282828; }
-:is(#ed-job, #up-progress) .bar i { border-radius: 1px; background: var(--studio-paper); box-shadow: none; transition: width .32s var(--studio-ease); }
+#up-progress .bar { height: 6px; margin: 16px 0 10px; border-radius: 2px; background: #282828; }
+#up-progress .bar i { border-radius: 1px; background: var(--studio-paper); box-shadow: none; transition: width .32s var(--studio-ease); }
+@media (prefers-reduced-motion: reduce) {
+  .jm-clip::before, .jm-playhead, .job-status::before { animation: none; }
+  .jm-playhead { left: 50%; }
+}
 #ed-loading, #scr-library #lib-list:has(> .skl) { padding: var(--studio-space); border: 1px solid var(--studio-line); border-radius: var(--studio-radius); background: var(--studio-grid), var(--studio-panel); }
 :is(#ed-loading, #scr-library) .skl {
   border-radius: 2px;
