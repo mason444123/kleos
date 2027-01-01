@@ -1,12 +1,14 @@
 <!doctype html>
 <html lang="ru">
 <head>
+<meta name="kleos-api" content="">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>KLEOS — монтаж по твоей речи</title>
 <meta name="description" content="Загрузи видео: KLEOS распознает речь, предложит три сценария и смонтирует выбранный с субтитрами.">
 <meta name="theme-color" content="#edf0fa">
 <meta name="color-scheme" content="light">
+<script src="./theme-toggle.js?v=1"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="KLEOS">
 <meta property="og:title" content="KLEOS — монтаж по твоей речи">
@@ -276,22 +278,31 @@
 <link rel="stylesheet" href="./studio.css?v=fs-20261231-2">
 <link rel="stylesheet" href="./dock.css?v=fs-b18b7a4">
 <link rel="stylesheet" href="./feed.css?v=car-20261231-2">
-<link rel="stylesheet" href="./reels.css?v=reels-7">
-<link rel="stylesheet" href="./theme-v4.css?v=v4-2">
-<script src="./reels.js?v=reels-7" defer></script>
+<link rel="stylesheet" href="./theme-v4.css?v=v4-4">
+<link rel="stylesheet" href="./reels.css?v=reels-10">
+<link rel="stylesheet" href="./settings.css?v=2">
+<script src="./reels.js?v=reels-10" defer></script>
 <script src="./dock.js?v=fs-b18b7a4" defer></script>
 <style>
   /* Telegram safe area (JS vars) must also clear studio.css paddings. */
   main{padding-bottom:calc(112px + var(--safe-bottom))}
   #toast{bottom:calc(112px + var(--safe-bottom))}
 </style>
+<link rel="stylesheet" href="./editor-panel.css?v=1">
+<link rel="stylesheet" href="./theme-toggle.css?v=1">
 </head>
 <body>
 <div class="app">
   <header class="top">
     <button type="button" class="brand" data-go="editor" aria-label="KLEOS — редактор"><span class="logo" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 13V3m-4 4 4-4 4 4"/></svg></span><b>KLEOS</b></button>
     <div class="top-right">
-      <button class="chip" id="chip-bal" data-go="balance">✦ <b id="chip-drives">0</b> заездов</button>
+      <button type="button" id="theme-toggle" aria-label="Тёмная тема" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="moon" d="M20.7 14.4A9 9 0 0 1 9.6 3.3a9 9 0 1 0 11.1 11.1Z"/>
+          <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+        </svg>
+      </button>
+      <button class="chip" id="chip-bal" data-go="balance">✦ Баланс <b id="chip-drives">—</b></button>
       <button class="icon-btn" id="top-profile" data-go="profile" aria-label="Профиль">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
       </button>
@@ -299,6 +310,11 @@
   </header>
 
   <main>
+    <aside id="first-offer" class="glass hidden" role="status">
+      <b>Первый ролик готов!</b>
+      <p>Готовим предложение для продолжения монтажа. Условия пока не утверждены, оплата недоступна.</p>
+      <button class="ghost" id="dismiss-offer">Понятно</button>
+    </aside>
     <section class="screen on" id="scr-editor">
       <div id="ed-upload">
         <div class="hero-create">
@@ -314,7 +330,7 @@
             </label>
 
           </div>
-          <p class="kleos-spec">MP4 · MOV · MKV · WEBM · до 180 МБ · до 5 минут</p>
+          <p class="kleos-spec">MP4 · MOV · MKV · WEBM · до 180 МБ · до 5 минут<br>Нужны хотя бы три разные фразы.</p>
           <div id="up-progress" class="hidden">
             <div class="bar"><i id="up-bar" style="width:0%"></i></div>
             <div class="meta" id="up-text">Загружаю…</div>
@@ -333,7 +349,7 @@
                   <span class="car-split" aria-hidden="true"><b>До</b><i>→</i><b>После</b></span>
                   <div class="car-info">
                     <h3 class="car-t" id="car-t-0">Мягкая ретушь</h3>
-                    <p class="car-sub">Кожа мягче, черты лица — без «пластики».</p>
+                    <p class="car-sub" data-effect="retouch">Проверяем доступность…</p>
                   </div>
                 </div>
               </article>
@@ -343,7 +359,7 @@
                   <span class="car-split" aria-hidden="true"><b>До</b><i>→</i><b>После</b></span>
                   <div class="car-info">
                     <h3 class="car-t" id="car-t-1">ИИ-вставки</h3>
-                    <p class="car-sub">Второй план поверх говорящего — по смыслу речи.</p>
+                    <p class="car-sub" data-effect="autoInserts">Проверяем доступность…</p>
                   </div>
                 </div>
               </article>
@@ -372,7 +388,7 @@
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
             </button>
           </div>
-          <p class="car-foot">«Мягкая ретушь» и «ИИ-вставки» пока в разработке.</p>
+          <p class="car-foot">Примеры оформления. Результат зависит от видео и речи.</p>
         </section>
         <section class="feed" id="feed" aria-label="Рекомендации">
           <div class="fd-head">
@@ -434,7 +450,7 @@
           </div>
         </section>
       </div>
-      <div id="ed-job" class="hidden" data-status="queued">
+      <div id="ed-job" class="hidden" data-status="checking">
         <div class="card glass job-card">
           <div class="job-top">
             <span class="job-kicker">Монтаж</span>
@@ -492,7 +508,7 @@
           <video id="result" controls playsinline style="width:100%;border-radius:18px;background:#000"></video>
           <div class="row" style="margin-top:10px">
             <a id="dl" class="ghost" download style="text-decoration:none">Скачать MP4</a>
-            <button class="ghost" id="btn-favorite">В избранное</button>
+            <button class="ghost" id="btn-favorite" disabled>Избранное недоступно</button>
           </div>
           <button class="cta" id="btn-send" type="button" style="margin-top:10px">Получить в Telegram</button>
           <div class="dlv hidden" id="dlv-box" aria-live="polite">
@@ -529,78 +545,90 @@
           </button>
         </div>
       </div>
-      <div class="tabs-mini" id="set-tabs">
-        <button class="on" data-p="font">Шрифт</button>
-        <button data-p="style">Стиль</button>
-        <button data-p="size">Размер</button>
-        <button data-p="title">Заголовок</button>
-        <button data-p="zoom">Зум</button>
-        <button data-p="uhd">4K</button>
+      <p class="meta move-hint">Перетащи текст на видео, чтобы переместить его</p>
+      <div class="tabs-mini" id="set-tabs" role="group" aria-label="Раздел настроек">
+        <button class="on" data-p="font" aria-controls="panel-font"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19 9 4l6 15M5 14h8M17 11c4-2 5 1 5 3v5m0-5c-7-2-7 7-1 4"/></svg>Шрифт</button>
+        <button data-p="style" aria-controls="panel-style"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c4 0 3-3 2-4-1-2 0-3 2-3h2c5 0 4-11-6-11ZM7 11h.2M10 7h.2M15 7.5h.2M18 10.5h.2"/></svg>Стиль</button>
+        <button data-p="size" aria-controls="panel-size"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6V4h12v2M9 4v16M6 20h6M15 12v-2h6v2M18 10v10M16 20h4"/></svg>Размер</button>
+        <button data-p="title" aria-controls="panel-title"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16M8 5v8m8-8v8M4 13h16M4 18h16M4 21h10"/></svg>Заголовок</button>
+        <button data-p="zoom" aria-controls="panel-zoom"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6M7 10h6M10 7v6"/></svg>Зум</button>
+        <button data-p="effects" aria-controls="panel-effects"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m4 0h8M11 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM17 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM13 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg>Эффекты</button>
       </div>
-      <div class="pane on" data-pane="font">
-        <div class="sec">Показ</div>
+      <div class="pane on" data-pane="font" id="panel-font">
+        <div class="swrow"><div class="txt"><b>Субтитры</b><span>Добавить в готовое видео</span></div><button class="sw" id="sw-subs"></button></div>
+        <div class="sec">Показ субтитров</div>
         <div class="seg glass" id="sub-mode">
           <button data-m="phrase" class="on">Фразами</button>
           <button data-m="word">По словам</button>
         </div>
-        <div class="swrow"><div class="txt"><b>Маскировать стоп-слова</b><span>Заменять на ***** в титрах</span></div><button class="sw" id="sw-censor"></button></div>
+        <div class="swrow"><div class="txt"><b>Маскировать стоп-слова</b><span>Недоступно</span></div><button class="sw" id="sw-censor" aria-label="Маскировать стоп-слова" disabled></button></div>
         <div class="sec">Шрифт</div>
         <div class="fontrow" id="font-row">
-          <button data-f="montserrat" style="font-family:'Montserrat',sans-serif">Montserrat<small>GOOGLE</small></button>
-          <button data-f="oswald" style="font-family:'Oswald',sans-serif">Oswald<small>GOOGLE</small></button>
-          <button data-f="rubik" style="font-family:'Rubik',sans-serif">Rubik<small>GOOGLE</small></button>
-          <button data-f="unbounded" style="font-family:'Unbounded',sans-serif">Unbounded<small>GOOGLE</small></button>
-          <button data-f="russo" style="font-family:'Russo One',sans-serif">Russo One<small>GOOGLE</small></button>
-          <button data-f="dejavu" style="font-family:'DejaVu Sans',sans-serif" class="on">DejaVu<small>ВСТРОЕН</small></button>
+          <button data-f="dejavu" class="on">DejaVu Sans</button>
+          <button data-f="dejavu-serif" style="font-family:'DejaVu Serif',serif">DejaVu Serif</button>
+          <button data-f="dejavu-mono" style="font-family:'DejaVu Sans Mono',monospace">DejaVu Mono</button>
+          <button data-f="liberation" style="font-family:'Liberation Sans',sans-serif">Liberation Sans</button>
+          <button data-f="liberation-serif" style="font-family:'Liberation Serif',serif">Liberation Serif</button>
         </div>
-        <button class="ghost" id="btn-own-font" style="margin-top:10px">Загрузить свой шрифт (TTF/OTF)</button>
-        <div class="swrow"><div class="txt"><b>Жирность</b><span>Полужирное начертание</span></div><button class="sw" id="sw-bold"></button></div>
-        <div class="swrow"><div class="txt"><b>Курсив</b><span>Наклонное начертание</span></div><button class="sw" id="sw-italic"></button></div>
-        <div class="swrow"><div class="txt"><b>КАПС</b><span>Все буквы заглавными</span></div><button class="sw" id="sw-upper"></button></div>
+        <button class="ghost" id="btn-own-font" disabled style="margin-top:10px">Свои шрифты недоступны</button>
+        <div class="swrow"><div class="txt"><b>Полужирный</b></div><button class="sw" id="sw-bold"></button></div>
+        <div class="swrow"><div class="txt"><b><i>Курсив</i></b></div><button class="sw" id="sw-italic"></button></div>
+        <div class="swrow"><div class="txt"><b>Все заглавные</b></div><button class="sw" id="sw-upper"></button></div>
       </div>
-      <div class="pane" data-pane="style">
-        <div class="sec">Цвет текста</div>
+      <div class="pane" data-pane="style" id="panel-style">
+        <div class="sec color-heading">Цвет текста <output for="color-custom" id="color-value">#FFFFFF</output></div>
         <div class="swatches" id="color-row">
-          <button data-c="#FFFFFF" style="background:#fff" class="on"></button>
-          <button data-c="#F4F1EA" style="background:#F4F1EA"></button>
-          <button data-c="#E9B872" style="background:#E9B872"></button>
-          <button data-c="#FFD84D" style="background:#FFD84D"></button>
-          <button data-c="#8FE3A4" style="background:#8FE3A4"></button>
-          <button data-c="#8FC9FF" style="background:#8FC9FF"></button>
-          <input type="color" id="color-custom" value="#ffffff" aria-label="Свой цвет">
+          <button data-c="#FFFFFF" aria-label="Белый" style="background:#fff" class="on"></button>
+          <button data-c="#F4F1EA" aria-label="Молочный" style="background:#F4F1EA"></button>
+          <button data-c="#E9B872" aria-label="Песочный" style="background:#E9B872"></button>
+          <button data-c="#FFD84D" aria-label="Жёлтый" style="background:#FFD84D"></button>
+          <button data-c="#8FE3A4" aria-label="Зелёный" style="background:#8FE3A4"></button>
+          <button data-c="#8FC9FF" aria-label="Голубой" style="background:#8FC9FF"></button>
+          <label class="picker" title="Свой цвет">
+            <input type="color" id="color-custom" value="#ffffff" aria-label="Свой цвет">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m13 8 4-4a2 2 0 0 1 3 3l-4 4m-5-5 7 7M12 8l-8 8-1 5 5-1 8-8"/></svg>
+          </label>
         </div>
-        <div class="fld"><label>Обводка <b id="lbl-outline">1</b></label><input type="range" id="rng-outline" min="0" max="4" step="0.5" value="1"></div>
-        <div class="fld"><label>Тень <b id="lbl-shadow">0</b></label><input type="range" id="rng-shadow" min="0" max="4" step="0.5" value="0"></div>
+        <div class="fld"><label for="rng-outline">Обводка <b id="lbl-outline">1</b></label><input type="range" id="rng-outline" min="0" max="4" step="0.5" value="1"></div>
+        <div class="fld"><label for="rng-shadow">Тень <b id="lbl-shadow">0</b></label><input type="range" id="rng-shadow" min="0" max="4" step="0.5" value="0"></div>
         <div class="sec">Подложка</div>
         <div class="chips" id="bg-row">
           <button data-b="none" class="on">Без фона</button>
           <button data-b="dark">Тёмная</button>
-          <button data-b="blur">Размытие</button>
+          <button data-b="blur" disabled>Размытие недоступно</button>
         </div>
         <div class="sec">Выравнивание</div>
         <div class="chips" id="align-row">
-          <button data-a="1">Слева</button>
-          <button data-a="2" class="on">По центру</button>
-          <button data-a="3">Справа</button>
+          <button data-a="1"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M4 10h10M3 15h18M4 20h10"/></svg>Слева</button>
+          <button data-a="2" class="on"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M7 10h10M3 15h18M7 20h10"/></svg>По центру</button>
+          <button data-a="3"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M10 10h10M3 15h18M10 20h10"/></svg>Справа</button>
         </div>
       </div>
-      <div class="pane" data-pane="size">
-        <div class="fld"><label>Размер <b id="lbl-size">100%</b></label><input type="range" id="rng-size" min="70" max="130" step="1" value="100"></div>
-        <div class="fld"><label>Ширина блока <b id="lbl-width">84%</b></label><input type="range" id="rng-width" min="50" max="100" step="1" value="84"></div>
-        <div class="fld"><label>Межбуквенный интервал <b id="lbl-letter">0%</b></label><input type="range" id="rng-letter" min="-5" max="20" step="1" value="0"></div>
-        <div class="fld"><label>Межстрочный интервал <b id="lbl-line">0%</b></label><input type="range" id="rng-line" min="-20" max="40" step="1" value="0"></div>
-        <div class="fld"><label>Отступ снизу <b id="lbl-margin">18</b></label><input type="range" id="rng-margin" min="0" max="120" step="2" value="18"></div>
+      <div class="pane" data-pane="size" id="panel-size">
+        <div class="fld"><label for="rng-size">Размер субтитров <b id="lbl-size">78%</b></label><input type="range" id="rng-size" min="70" max="130" step="1" value="78"></div>
+        <div class="sec color-heading">Положение <output id="caption-position">X 43% · Y 68%</output></div>
+        <p class="meta">Перетащи текст на видео или выдели его и используй стрелки на клавиатуре.</p>
+        <div class="fld"><label for="rng-width">Ширина блока <b>Недоступно</b></label><input type="range" disabled id="rng-width" min="50" max="100" step="1" value="84"></div>
+        <div class="fld"><label for="rng-letter">Межбуквенный интервал <b>Недоступно</b></label><input type="range" disabled id="rng-letter" min="-5" max="20" step="1" value="0"></div>
+        <div class="fld"><label for="rng-line">Межстрочный интервал <b>Недоступно</b></label><input type="range" disabled id="rng-line" min="-20" max="40" step="1" value="0"></div>
+        <div class="fld" hidden><label for="rng-margin">Отступ снизу <b id="lbl-margin">18</b></label><input type="range" id="rng-margin" min="0" max="120" step="2" value="18"></div>
       </div>
-      <div class="pane" data-pane="title">
-        <div class="swrow"><div class="txt"><b>Заголовок</b><span>Отображать в ролике</span></div><button class="sw" id="sw-title"></button></div>
-        <div class="fld"><label>Текст заголовка <b id="lbl-title-len">0/60</b></label>
-          <input class="inp" id="inp-title" maxlength="60" placeholder="Оставь пусто — сгенерирую сам"></div>
+      <div class="pane" data-pane="title" id="panel-title">
+        <div class="swrow"><div class="txt"><b>Заголовок</b><span>Первые 3 секунды или весь ролик</span></div><button class="sw" id="sw-title"></button></div>
+        <div class="fld"><label for="inp-title">Текст заголовка <b id="lbl-title-len">0/60</b></label>
+          <input class="inp" id="inp-title" maxlength="60" placeholder="Введи заголовок"></div>
         <div class="swrow"><div class="txt"><b>На весь ролик</b><span>Не исчезает до конца</span></div><button class="sw" id="sw-title-all"></button></div>
-        <div class="swrow"><div class="txt"><b>За человеком</b><span>Следовать за говорящим</span></div><button class="sw" id="sw-title-track"></button></div>
-        <div class="fld"><label>Размер заголовка <b id="lbl-title-size">13%</b></label><input type="range" id="rng-title-size" min="7" max="22" step="1" value="13"></div>
+        <div class="swrow">
+          <div class="txt"><b>За человеком</b>
+            <span>Силуэт перекрывает текст. Сам заголовок остаётся на месте. Результат виден после монтажа.</span>
+            <small id="behind-status" class="effect-status">Проверяем доступность…</small>
+          </div>
+          <button class="sw" id="sw-title-behind" aria-describedby="behind-status" disabled></button>
+        </div>
+        <div class="fld"><label for="rng-title-size">Размер заголовка <b id="lbl-title-size">13</b></label><input type="range" id="rng-title-size" min="7" max="22" step="1" value="13"></div>
       </div>
-      <div class="pane" data-pane="zoom">
-        <div class="swrow"><div class="txt"><b>Акцент на важных фразах</b><span>Плавно приближать ключевые моменты</span></div><button class="sw" id="sw-zoom"></button></div>
+      <div class="pane" data-pane="zoom" id="panel-zoom">
+        <div class="swrow"><div class="txt"><b>Зум на ключевых фразах</b><span>Приближать кадр на важных словах</span></div><button class="sw" id="sw-zoom"></button></div>
         <div class="sec">Тип зума</div>
         <div class="chips" id="zoom-row">
           <button data-z="sharp" class="on">Резкий на склейке</button>
@@ -608,24 +636,38 @@
         </div>
         <p class="meta" style="margin-top:12px">В превью — статичное приближение 1.12×. При рендере «резкий» держит кадр до склейки, «плавный» приближает и возвращает внутри фразы.</p>
       </div>
-      <div class="pane" data-pane="uhd">
-        <div class="card glass">
-          <div style="display:flex;align-items:center;gap:12px">
-            <div class="ic" style="width:38px;height:38px;border-radius:12px;background:rgba(233,184,114,.14);display:grid;place-items:center;color:var(--amber);font-weight:800;font-size:13px">4K</div>
-            <div><b style="font-size:15px">Экспорт в 4K</b><div class="meta">Короткая сторона от 2160 · расход ×1.5</div></div>
+      <div class="pane" data-pane="effects" id="panel-effects">
+        <p class="effect-note">Эффекты появятся в готовом видео. Обработка может занять больше времени.</p>
+        <div class="effects-card glass">
+          <div class="swrow">
+            <div class="txt"><b>Мягкая ретушь</b>
+              <span>Сглаживает кожу, если в кадре удалось распознать лицо.</span>
+              <small id="retouch-status" class="effect-status">Проверяем доступность…</small>
+            </div>
+            <button class="sw" id="sw-retouch" aria-describedby="retouch-status" disabled></button>
           </div>
-          <div class="swrow" style="margin-top:6px"><div class="txt"><b>Включить 4K</b><span>Платный режим</span></div><button class="sw" id="sw-4k"></button></div>
+          <div class="swrow">
+            <div class="txt"><b>ИИ-вставки</b>
+              <span>Локальный подбор значков по словам в речи. Маска отделяет человека от фона. Без совпадений значки не появятся.</span>
+              <small id="inserts-status" class="effect-status">Проверяем доступность…</small>
+            </div>
+            <button class="sw" id="sw-inserts" aria-describedby="inserts-status" disabled></button>
+          </div>
+          <div class="swrow"><div class="txt"><b>Улучшить звук</b><span>Мягко снизить фоновый шум и выровнять громкость речи</span></div><button class="sw" id="sw-audio" aria-label="Улучшить звук"></button></div>
+          <div class="swrow"><div class="txt"><b>Экспорт в 4K</b><span>Недоступно</span></div>
+            <button class="sw" id="sw-4k" disabled aria-label="Экспорт в 4K"></button>
+          </div>
         </div>
       </div>
-      <div class="row" style="margin-top:18px">
-        <button class="ghost" id="btn-apply-style" style="flex:1">Применить</button>
-        <button class="cta" id="btn-save-style" style="flex:1.4">Сохранить стиль</button>
+      <div class="row settings-actions">
+        <button class="ghost" id="btn-apply-style">Сохранить и выйти</button>
+        <button class="cta" id="btn-save-style">Сохранить</button>
       </div>
     </section>
 
     <section class="screen" id="scr-library">
       <h1>Мои ролики</h1>
-      <p class="sub">Готовые и неудачные проекты. Можно вернуться, доделать или удалить.</p>
+      <p class="sub">Готовые и неудачные проекты. Можно вернуться, доделать или переместить в корзину.</p>
       <div class="stat2">
         <div class="box glass"><b id="lib-done">0</b><span>готовых</span></div>
         <div class="box glass"><b id="lib-fail" style="color:#f0a08a">0</b><span>неудачных</span></div>
@@ -636,34 +678,14 @@
 
     <section class="screen" id="scr-balance">
       <h1>Баланс</h1>
-      <p class="sub">Пока внутренний счётчик «заездов» — оплата подключается позже.</p>
+      <p class="sub">Покупки и списания отключены.</p>
       <div class="balcard glass">
-        <div class="lbl">Доступно</div>
-        <div class="num"><span id="bal-drives">0</span><small>заездов</small></div>
-        <div class="hint" id="bal-hint">Один заезд — один полный монтаж ролика.</div>
+        <div class="lbl">Баланс</div>
+        <div class="num"><span id="bal-drives">—</span></div>
+        <div class="hint" id="bal-hint" aria-live="polite">Проверяем данные…</div>
       </div>
-      <div class="sec">Пополнить</div>
-      <div id="pkg-list">
-        <div class="pkg glass" data-pkg="start">
-          <div><div class="pk-name">Старт</div><div class="pk-sub">1 заезд · 60 минут исходников</div></div>
-          <div class="pk-price"><b>1 590 ₽</b><s>1 990 ₽</s></div>
-        </div>
-        <div class="pkg glass on" data-pkg="blogger">
-          <div class="pk-tag">ВЫГОДНО</div>
-          <div><div class="pk-name">Блогер</div><div class="pk-sub">3 заезда · 180 минут исходников</div></div>
-          <div class="pk-price"><b>3 490 ₽</b><s>3 990 ₽</s></div>
-        </div>
-        <div class="pkg glass" data-pkg="factory">
-          <div><div class="pk-name">Контент-завод</div><div class="pk-sub">6 заездов · 360 минут исходников</div></div>
-          <div class="pk-price"><b>5 990 ₽</b><s>6 990 ₽</s></div>
-        </div>
-      </div>
-      <button class="cta" id="btn-buy" style="margin-top:14px">Оплатить выбранный пакет</button>
-      <p class="meta" style="margin-top:8px">Платёжный провайдер появится в следующей версии. Пока пакеты можно только посмотреть.</p>
-      <div class="sec">История</div>
-      <div class="list glass">
-        <div class="li"><div class="ic">✦</div><div class="txt"><b>Старт аккаунта</b><span>Заездов начислено: 0</span></div><div class="val">сегодня</div></div>
-      </div>
+      <div class="sec">Пополнение</div>
+      <div class="card glass">Тарифы и условия пока не утверждены.</div>
     </section>
 
     <section class="screen" id="scr-profile">
@@ -678,16 +700,16 @@
       </div>
       <div class="sec">Параметры</div>
       <div class="list glass">
-        <div class="li tappable" data-stub="Язык: пока только русский"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></div><div class="txt"><b>Язык</b><span>Русский</span></div><div class="chev">›</div></div>
-        <div class="li tappable" data-go="balance"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v18M6 7h9a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h10"/></svg></div><div class="txt"><b>Баланс</b><span id="pf-balance">0 заездов</span></div><div class="chev">›</div></div>
-        <div class="li tappable" data-stub="Свои шрифты — в следующей версии"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20 10 6h4l6 14M7 15h10"/></svg></div><div class="txt"><b>Свои шрифты</b><span>TTF / OTF до 5 МБ</span></div><div class="chev">›</div></div>
-        <div class="li tappable" data-stub="Поддержка скоро"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="txt"><b>Поддержка</b><span>Написать в @KLEOSAibot</span></div><div class="chev">›</div></div>
+        <div class="li"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></div><div class="txt"><b>Язык</b><span>Русский</span></div></div>
+        <div class="li tappable" role="button" tabindex="0" data-go="balance"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v18M6 7h9a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h10"/></svg></div><div class="txt"><b>Баланс</b><span id="pf-balance">—</span></div><div class="chev">›</div></div>
+        <div class="li"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20 10 6h4l6 14M7 15h10"/></svg></div><div class="txt"><b>Свои шрифты</b><span>Недоступно</span></div></div>
+        <div class="li"><div class="ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="txt"><b>Поддержка</b><span>Недоступно</span></div></div>
       </div>
       <div class="sec">Документы</div>
       <div class="list glass docs">
-        <div class="li tappable" data-stub="Оферта — заглушка"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></div><div class="txt"><b>Оферта</b><span>Условия использования</span></div><div class="chev">›</div></div>
-        <div class="li tappable" data-stub="Политика — заглушка"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="txt"><b>Конфиденциальность</b><span>Как обрабатываются данные</span></div><div class="chev">›</div></div>
-        <div class="li tappable" data-stub="Партнёрка — скоро"><div class="ic"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="txt"><b>Партнёрка</b><span>Приглашай друзей, получай заезды</span></div><div class="chev">›</div></div>
+        <div class="li"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></div><div class="txt"><b>Оферта</b><span>Недоступно</span></div></div>
+        <div class="li"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="txt"><b>Конфиденциальность</b><span>Недоступно</span></div></div>
+        <div class="li"><div class="ic"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="txt"><b>Партнёрка</b><span>Недоступно</span></div></div>
       </div>
       <button class="ghost" id="pf-clear" style="margin-top:16px;color:#f0a08a">Сбросить локальные данные</button>
       <p class="meta pf-ver">KLEOS · beta · v0.2</p>
@@ -723,7 +745,7 @@
     <figure class="car-figure">
       <img id="car-m-img" width="540" height="960" alt="">
       <figcaption class="car-figcap">
-        <span>Слева — До</span><span>Справа — После</span>
+        <span>До</span><span>После</span>
       </figcaption>
     </figure>
     <p class="car-note" id="car-m-note"></p>
@@ -736,12 +758,16 @@
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
       </button>
     </div>
-    <p class="car-foot">«Мягкая ретушь» и «ИИ-вставки» пока в разработке. Субтитры уже работают.</p>
+
   </div>
 </div>
 
 <script>
-const API = "https://217-60-35-111.sslip.io";
+const API = qsOrigin();
+function qsOrigin(){
+  const configured = document.querySelector('meta[name="kleos-api"]').content.trim();
+  return configured ? new URL(configured).origin : location.origin;
+}
 const tg = window.Telegram?.WebApp;
 tg?.ready?.();
 (function initTelegram(){
@@ -785,9 +811,6 @@ tg?.ready?.();
     try { tg.onEvent?.(ev, applySafeArea); } catch (_) {}
   }
 })();
-for (const setColor of ["setHeaderColor", "setBackgroundColor", "setBottomBarColor"]){
-  try { tg?.[setColor]?.("#edf0fa"); } catch (_) {}
-}
 const $ = id => document.getElementById(id);
 const qs = (s, el=document) => el.querySelector(s);
 const qsa = (s, el=document) => [...el.querySelectorAll(s)];
@@ -797,14 +820,14 @@ const state = {
   sending: null, sendJob: null, delivery: null,
   jobs: [], screen: "editor", settingsFrom: "editor", refreshing: false,
   style: {
-    font: "dejavu", size: 100, bold: false, italic: false, upper: false,
+    font: "dejavu", size: 78, bold: false, italic: false, upper: false,
     color: "#FFFFFF", outline: 1, shadow: 0, bg: "none", align: 2,
-    width: 84, letter: 0, line: 0, margin: 18,
-    titleOn: false, title: "", titleAll: false, titleTrack: false, titleSize: 13,
+    width: 68, letter: 0, line: 0, margin: 18, position_x: 43, position_y: 68,
+    titleOn: false, title: "", titleAll: false, retouch: false, autoInserts: false, titleBehind: false, titleSize: 13,
     zoom: false, zoomMode: "sharp", uhd: false,
-    subMode: "phrase", censor: false
+    subtitles: true, subMode: "phrase", censor: false
   },
-  drives: 0, pkg: "blogger"
+  generation: 0, editing: false, saving: false
 };
 
 function headers(extra={}){
@@ -814,9 +837,16 @@ function headers(extra={}){
   return h;
 }
 async function api(path, opts={}){
-  const r = await fetch(API+path, {...opts, headers: headers(opts.headers||{})});
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), path.endsWith("/send") ? 180000 : 30000);
+  let r;
+  try {
+    r = await fetch(API+path, {...opts, signal:controller.signal, headers: headers(opts.headers||{})});
+  } catch (e) {
+    throw new Error(e.name === "AbortError" ? "Сервер не ответил вовремя." : "Ошибка соединения.");
+  } finally { clearTimeout(timeout); }
   if (!r.ok){ let t=""; try{ t = (await r.json()).detail || r.statusText; }catch{ t=r.statusText; }
-    throw new Error(t); }
+    throw new Error(typeof t === "string" ? t : "Проверь настройки ролика."); }
   return r;
 }
 /* Product analytics: coarse funnel events only, no PII, fire-and-forget. */
@@ -869,27 +899,35 @@ function fmtDur(sec){
   sec = Math.round(sec || 0);
   return sec < 60 ? `${sec} с` : `${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`;
 }
-function saveLocal(){
-  localStorage.setItem("kleos_job", state.job || "");
-  localStorage.setItem("kleos_style", JSON.stringify(state.style));
-  localStorage.setItem("kleos_drives", String(state.drives));
+const defaults = {...state.style};
+let accountRequest = 0;
+async function refreshBalance(){
+  const request = ++accountRequest;
+  let amount = "—", hint = "Не удалось получить баланс.";
+  try {
+    const data = await (await api("/api/account")).json();
+    if (Number.isSafeInteger(data.balance) && data.balance >= 0) amount = String(data.balance);
+    hint = amount === "—" ? "Платёжный учёт не подключён." : "Данные сервера";
+  } catch {}
+  if (request !== accountRequest) return;
+  $("chip-drives").textContent = $("bal-drives").textContent = amount;
+  $("pf-balance").textContent = amount === "—" ? hint : amount;
+  $("bal-hint").textContent = hint;
 }
-function loadLocal(){
-  // A fresh launch/reload always starts on the "Создать ролик" home.
-  // kleos_job is intentionally NOT restored here: the old editor must never
-  // auto-open. Continuation is explicit from "Мои ролики".
-  try { const st = JSON.parse(localStorage.getItem("kleos_style")||"null"); if (st) Object.assign(state.style, st); } catch(e){}
-  const d = localStorage.getItem("kleos_drives"); if (d !== null) state.drives = Number(d) || 0;
-  renderDrives();
+async function claimOffer(){
+  try {
+    const offer = await (await api("/api/offer/claim", {method:"POST"})).json();
+    if (offer.show === true) $("first-offer").classList.remove("hidden");
+  } catch {} // No local substitute for the server event.
 }
-function renderDrives(){
-  $("chip-drives").textContent = state.drives;
-  $("bal-drives").textContent = state.drives;
-  $("pf-balance").textContent = state.drives + " заездов";
-}
+$("dismiss-offer").onclick = () => $("first-offer").classList.add("hidden");
+qs("#scr-profile [data-go]").onkeydown = e => {
+  if (e.key === " " || e.key === "Enter"){ e.preventDefault(); go("balance"); }
+};
 
 const SCREENS = ["editor","settings","library","balance","profile"];
 function go(name){
+  if (state.screen !== name) qsa("video").forEach(video => video.pause());
   state.screen = name;
   for (const s of SCREENS) $("scr-"+s).classList.toggle("on", s === name);
   qsa(".tab").forEach(b => b.classList.toggle("on", b.dataset.go === name));
@@ -900,9 +938,10 @@ function go(name){
 }
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]");
-  if (g){ go(g.dataset.go); }
-  const stub = e.target.closest("[data-stub]");
-  if (stub){ toast(stub.dataset.stub || "Скоро"); }
+  if (g){
+    if (g.dataset.go === "editor" && state.job){ clearJob(); showEd("upload"); }
+    go(g.dataset.go);
+  }
 });
 
 function showEd(which){
@@ -910,6 +949,9 @@ function showEd(which){
     $(v).classList.toggle("hidden", v !== "ed-"+which);
 }
 function upload(file){
+  if ($("file").disabled) return;
+  const generation = state.generation;
+  $("file").disabled = true;
   showEd("upload");
   $("up-progress").classList.remove("hidden");
   $("up-bar").style.width = "0%";
@@ -924,16 +966,18 @@ function upload(file){
       $("up-bar").style.width = p+"%"; $("up-text").textContent = `Загружаю… ${p}%`;
     }
   };
-  xhr.onerror = () => { $("up-text").textContent = "Ошибка сети при загрузке."; $("up-progress").classList.add("hidden"); };
+  xhr.timeout = 300000;
+  xhr.onloadend = () => { $("file").disabled = false; $("file").value = ""; };
+  xhr.onerror = xhr.ontimeout = () => { $("up-text").textContent = "Нет ответа. Проверь «Мои ролики» перед повторной загрузкой."; };
   xhr.onload = () => {
-    if (xhr.status >= 400){
-      let msg = xhr.responseText.slice(0,300);
-      try { msg = JSON.parse(xhr.responseText).detail || msg; } catch(e){}
-      $("up-text").innerHTML = `<span class="err">${msg}</span>`;
+    if (generation !== state.generation){ toast("Проверь загрузку в разделе «Мои ролики»"); return; }
+    let j;
+    try { j = JSON.parse(xhr.responseText); } catch { j = {}; }
+    if (xhr.status >= 400 || !j?.job_id){
+      $("up-text").textContent = j?.detail || "Не удалось загрузить видео.";
       return;
     }
-    let j; try { j = JSON.parse(xhr.responseText); } catch(e){ j = {}; }
-    state.job = j.job_id; saveLocal();
+    state.job = j.job_id;
     $("up-progress").classList.add("hidden");
     startPoll();
   };
@@ -992,11 +1036,11 @@ $("dl").addEventListener("click", () => trackEvent("export_clicked"));
 })();
 
 const JOB_STATUS_LABELS = {
-  new:"Новое", uploading:"Загрузка", queued:"В очереди", transcribing:"Распознавание речи",
+  checking:"Проверка", offline:"Нет данных", new:"Новое", uploading:"Загрузка", queued:"В очереди", transcribing:"Распознавание речи",
   planning:"Сборка плана", ready:"Сценарии готовы", rendering:"Рендер", done:"Готово", error:"Ошибка"
 };
 function setJobStatus(j){
-  const status = (j && j.status) || "queued";
+  const status = j?.status || "checking";
   const box = $("ed-job");
   if (box) box.dataset.status = status;
   const chip = $("job-status");
@@ -1015,68 +1059,50 @@ function hideJobRefresh(){
   $("job-refresh").classList.add("hidden");
   $("job-refresh-note").classList.add("hidden");
 }
-async function refreshJobStatus(){
-  // Single-flight, read-only: only GET the current job. Never re-uploads the file,
-  // never requests a new render, and never clears the saved job id.
-  if (state.refreshing || !state.job) return;
-  state.refreshing = true;
-  const btn = $("job-refresh");
-  const label = btn.textContent;
-  btn.disabled = true; btn.textContent = "Проверяю статус…"; btn.setAttribute("aria-busy", "true");
-  clearInterval(state.poll); state.poll = null;
-  try {
-    const j = await (await api("/api/jobs/" + encodeURIComponent(state.job))).json();
-    if (j.status === "ready" || j.status === "done"){
-      hideJobRefresh();
-      await loadScripts(); // GET summary only; opens scenarios if they load
-    } else if (j.status === "error"){
-      setJobStatus(j);
-      $("job-error").textContent = j.error || "Обработка завершилась с ошибкой.";
-      showJobRefresh(null, "Это только проверка статуса: обработка не перезапустится автоматически. Сохранённое видео не удаляется.");
-    } else {
-      hideJobRefresh();
-      startPoll(); // resume status polling for the same job
-    }
-  } catch(e){
-    showJobRefresh("Не удалось обновить статус: " + e.message, "Это только проверка статуса: обработка не перезапускается автоматически, файл не отправляется заново.");
-  } finally {
-    state.refreshing = false;
-    btn.disabled = false; btn.textContent = label; btn.removeAttribute("aria-busy");
-  }
-}
+// Only one GET at a time. A late reply cannot mutate a newly opened editor.
 async function startPoll(){
-  clearInterval(state.poll); clearInterval(state.renderPoll);
-  showEd("job"); $("job-error").textContent = ""; hideJobRefresh();
-  let finished = false;
-  const tick = async () => {
+  const generation = ++state.generation;
+  state.editing = false;
+  const jid = state.job;
+  clearTimeout(state.poll);
+  showEd("job");
+  $("job-error").textContent = $("job-meta").textContent = "";
+  hideJobRefresh();
+  setJobStatus({status:"checking", stage:"Проверяем статус…"});
+  async function tick(){
     try {
-      const r = await api("/api/jobs/"+state.job);
-      const j = await r.json();
-      hideJobRefresh();
-      setJobStatus(j);
-      const pos = j.position ? `Позиция в очереди: ${j.position}. ` : "";
-      $("job-meta").textContent = pos + (j.eta_seconds!=null ? "Осталось "+fmtEta(j.eta_seconds)+"." : "");
-      if (j.error) $("job-error").textContent = j.error;
-      if (j.status === "ready" || j.status === "done"){
-        finished = true; clearInterval(state.poll); state.poll = null;
+      const job = await (await api("/api/jobs/"+encodeURIComponent(jid))).json();
+      if (state.generation !== generation) return;
+      setJobStatus(job);
+      $("job-meta").textContent = job.position ? "Позиция в очереди: " + job.position : "";
+      if (job.status === "done" || job.status === "ready"){
+        if (job.status === "done"){ claimOffer(); refreshBalance(); }
         await loadScripts();
-      } else if (j.status === "error"){
-        finished = true; clearInterval(state.poll); state.poll = null;
-        showJobRefresh(null, "Это только проверка статуса: обработка не перезапустится автоматически. Сохранённое видео не удаляется.");
+      } else if (job.status === "error"){
+        showJobRefresh(job.error || "Обработка завершилась с ошибкой.", "Обновление только проверит статус.");
+      } else {
+        state.poll = setTimeout(tick, 3000);
       }
-    } catch(e){
-      showJobRefresh("Не удалось получить статус: " + (e.message || "ошибка сети") + ".", "Проверьте соединение и нажмите «Обновить статус» — это только проверка текущей задачи.");
+    } catch (e){
+      if (state.generation !== generation) return;
+      setJobStatus({status:"offline", stage:"Статус недоступен"});
+      $("job-meta").textContent = "";
+      showJobRefresh(e.message, "Проверь соединение и обнови статус.");
     }
-  };
+  }
   await tick();
-  if (!finished && state.job && !state.poll) state.poll = setInterval(tick, 3000);
 }
 
 async function loadScripts(){
+  const generation = state.generation;
   showEd("loading");
   try {
-    const r = await api("/api/jobs/"+state.job+"/summary");
-    state.summary = await r.json();
+    const base = "/api/jobs/" + encodeURIComponent(state.job);
+    const [summary, settings] = await Promise.all(["/summary", "/style"].map(async path =>
+      (await api(base + path)).json()));
+    if (state.generation !== generation) return;
+    state.summary = summary;
+    restoreStyle(settings.style || {});
     state.variant = state.summary.selected || "short";
     if (!state.summary.variants[state.variant]) state.variant = "short";
     renderScripts();
@@ -1086,7 +1112,8 @@ async function loadScripts(){
     if (state.summary.render) refreshDelivery(state.job); else resetDeliveryUI();
     return true;
   } catch(e){
-    showEd("job"); setJobStatus({status:"queued", stage:"Сценарии ещё не готовы"});
+    if (state.generation !== generation) return;
+    showEd("job"); setJobStatus({status:"offline", stage:"Редактор недоступен"});
     showJobRefresh("Не удалось загрузить сценарии: " + e.message, "Обновление только проверит статус текущей задачи: файл не загружается заново, новый рендер не запускается.");
     return false;
   }
@@ -1094,14 +1121,16 @@ async function loadScripts(){
 
 function setupSourceVideo(){
   const url = state.summary?.source?.url ? API + state.summary.source.url : "";
-  const v = $("src-video"), pv = $("pv-video");
-  if (!url){ $("src-empty").classList.remove("hidden"); $("pv-empty").classList.remove("hidden"); return; }
-  for (const vid of [v, pv]){
-    if (!vid.src || !vid.src.includes("/source")) { vid.src = url; vid.load(); }
+  for (const [id, placeholder] of [["src-video","src-empty"],["pv-video","pv-empty"]]){
+    const video = $(id);
+    if (!url || video.src === url) continue;
+    video.onloadeddata = () => {
+      $(placeholder).classList.add("hidden");
+      video.currentTime = Math.min(1, (video.duration||2)*0.1);
+    };
+    video.onerror = () => $(placeholder).classList.remove("hidden");
+    video.src = url;
   }
-  v.addEventListener("loadeddata", ()=>{ $("src-empty").classList.add("hidden"); v.currentTime = Math.min(1, (v.duration||2)*0.1); }, {once:true});
-  pv.addEventListener("loadeddata", ()=>{ $("pv-empty").classList.add("hidden"); pv.currentTime = Math.min(1, (pv.duration||2)*0.1); }, {once:true});
-  v.addEventListener("error", ()=>{ $("src-empty").classList.remove("hidden"); });
 }
 
 function renderScripts(){
@@ -1123,7 +1152,10 @@ function renderScripts(){
     const txt = document.createElement("div");
     txt.className = "ph-t"; txt.textContent = p ? p.text : "";
     row.append(chk, txt);
+    row.tabIndex = 0; row.setAttribute("role", "checkbox");
+    row.setAttribute("aria-checked", String(on));
     row.onclick = () => togglePhrase(id, on);
+    row.onkeydown = e => { if (e.key === " " || e.key === "Enter"){ e.preventDefault(); row.click(); } };
     box.appendChild(row);
   }
   const rv = s.render;
@@ -1143,15 +1175,21 @@ function renderScripts(){
 }
 
 async function togglePhrase(pid, currentlyActive){
+  if (state.editing || state.rendering) return;
+  state.editing = true;
+  const generation = state.generation;
   try {
     const r = await api(`/api/jobs/${state.job}/phrases/${pid}/toggle`, {
       method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({variant: state.variant, active: !currentlyActive})
     });
-    state.summary = await r.json();
+    const summary = await r.json();
+    if (state.generation !== generation) return;
+    state.summary = summary;
     renderScripts();
     haptic("light");
   } catch(e){ toast(e.message); }
+  finally { if (generation === state.generation) state.editing = false; }
 }
 
 /* ---- Telegram delivery: POST /send + GET /delivery (single-flight, no silent retry) ---- */
@@ -1182,7 +1220,7 @@ function renderDelivery(row, note){
   const btn = $("btn-send");
   let text = "", cls = "dlv-note", retry = false, retryLabel = "Повторить отправку";
   if (st === "sent"){ text = "Готово: видео и документ отправлены тебе в личные сообщения Telegram."; cls += " ok"; }
-  else if (st === "partial"){ text = "Отправлено частично: одна часть уже в Telegram. Повтор дотправит только недостающую."; cls += " warn"; retry = true; retryLabel = "Дописать недостающую часть"; }
+  else if (st === "partial"){ text = "Отправлено частично: одна часть уже в Telegram. Повтор дотправит только недостающую."; cls += " warn"; retry = true; retryLabel = "Дослать недостающую часть"; }
   else if (st === "unknown"){ text = "Исход неизвестен: Telegram не подтвердил доставку. Автоматически не повторяем — проверь личку и нажми кнопку, только если сообщения нет."; cls += " bad"; retry = true; retryLabel = "Повторить, сообщения нет"; }
   else if (st === "failed"){ text = "Не отправлено. " + ((row.video && row.video.error) || (row.document && row.document.error) || ""); cls += " bad"; retry = row.retryable !== false; }
   else if (st === "blocked"){ text = "Файл больше лимита Telegram — ничего не отправлено." + ((row.video && row.video.error) ? " " + row.video.error : ""); cls += " bad"; }
@@ -1221,7 +1259,7 @@ async function waitDelivery(jid, n){
 }
 async function sendToTelegram(retryUnknown){
   const jid = state.job; if (!jid) return;
-  if (state.sending === jid) return;               // single-flight: one POST per job at a time
+  if (state.sending || state.rendering) return;               // single-flight: one POST per job at a time
   state.sending = jid; state.sendJob = jid;
   const btn = $("btn-send"); btn.disabled = true; btn.textContent = "Отправляю…";
   $("dlv-box").classList.remove("hidden");
@@ -1259,65 +1297,64 @@ $("btn-send").onclick = () => sendToTelegram(false);
 $("dlv-retry").onclick = () => sendToTelegram($("dlv-retry").dataset.mode === "unknown");
 
 async function doRender(){
-  // Guard must run before the first await so a double tap cannot start two renders.
-  if (state.rendering) return;
+  if (!state.job || state.rendering || state.sending || state.saving || state.editing) return;
+  if (!confirm("Собрать ролик с выбранными настройками?")) return;
+  const generation = state.generation;
+  const jid = state.job;
   state.rendering = true;
-  const btn = $("render-btn");
-  btn.disabled = true;
+  $("render-btn").disabled = true;
   $("render-eta").textContent = "Сохраняю стиль…";
   try {
-    if (!confirm("Собрать ролик? Это запустит монтаж и спишет один заезд.")){
-      state.rendering = false; btn.disabled = false;
-      $("render-eta").textContent = "";
-      return;
+    if (!state.summary?.selected){
+      const selection = await api("/api/jobs/"+encodeURIComponent(jid)+"/select", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({variant: state.variant})
+      });
+      const summary = await selection.json();
+      if (state.generation !== generation) return;
+      state.summary = summary;
     }
-    await saveStyle(true);
-    $("render-eta").textContent = "Ставлю в очередь…";
-    const r = await api(`/api/jobs/${state.job}/render`, {
-      method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"});
-    const j = await r.json();
-    $("render-eta").textContent = `В очереди. Примерно ${fmtEta(j.eta_seconds || 45)}.`;
-    clearInterval(state.renderPoll);
-    state.renderPoll = setInterval(async () => {
-      try {
-        const st = await (await api("/api/jobs/"+state.job)).json();
-        $("render-eta").textContent = (st.stage || st.status) + (st.eta_seconds != null ? " · "+fmtEta(st.eta_seconds) : "");
-        if (st.status === "done"){
-          clearInterval(state.renderPoll);
-          state.summary = await (await api("/api/jobs/"+state.job+"/summary")).json();
-          state.delivery = null;
-          renderScripts();
-          state.rendering = false;
-          refreshDelivery(state.job);
-          $("render-btn").disabled = false;
-          $("render-eta").textContent = "Готово.";
-          try { tg?.HapticFeedback?.notificationOccurred("success"); } catch(e){}
-          if (state.drives > 0){ state.drives -= 1; saveLocal(); renderDrives(); }
-        } else if (st.status === "error"){
-          clearInterval(state.renderPoll);
-          state.rendering = false;
-          $("render-eta").innerHTML = `<span class="err">${st.error || "ошибка рендера"}</span>`;
-          $("render-btn").disabled = false;
-        }
-      } catch(e){}
-    }, 3000);
+    await saveStyle();
+    if (state.generation !== generation) return;
+    $("render-eta").textContent = "Запрашиваю монтаж…";
+    await api("/api/jobs/"+encodeURIComponent(jid)+"/render", {
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({style:styleToApi()})});
+    if (state.generation !== generation) return;
+    state.delivery = null;
+    $("result").pause();
+    $("result").removeAttribute("src");
+    delete $("result").dataset.src;
+    $("render-eta").textContent = "";
+    if (state.screen === "editor") window.scrollTo(0,0);
+    startPoll();
   } catch(e){
+    if (generation === state.generation) $("render-eta").textContent = e.message;
+  } finally {
     state.rendering = false;
-    $("render-eta").innerHTML = `<span class="err">${e.message}</span>`;
     $("render-btn").disabled = false;
   }
 }
 
+function escapeHtml(text){
+  const node = document.createElement("span");
+  node.textContent = text;
+  return node.innerHTML.replaceAll('"', "&quot;");
+}
+let libraryRequest = 0;
+const deleting = new Set();
 async function loadLibrary(){
+  const request = ++libraryRequest;
   const box = $("lib-list");
   box.innerHTML = `<div class="skl" style="width:70%"></div><div class="skl"></div><div class="skl" style="width:85%"></div>`;
   try {
     const r = await api("/api/jobs");
     const data = await r.json();
+    if (request !== libraryRequest) return;
     state.jobs = data.jobs || [];
     renderLibrary();
   } catch(e){
-    box.innerHTML = `<div class="emptybox glass"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div><b>Не получилось загрузить</b><p>${e.message}</p><button class="ghost" onclick="loadLibrary()">Повторить</button></div>`;
+    if (request !== libraryRequest) return;
+    box.innerHTML = `<div class="emptybox glass"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div><b>Не получилось загрузить</b><p>${escapeHtml(e.message)}</p><button class="ghost" onclick="loadLibrary()">Повторить</button></div>`;
   }
 }
 /* Poster failed to load (403/404/offline): swap to the light CSS placeholder, never the MP4. */
@@ -1349,16 +1386,16 @@ function renderLibrary(){
     const unfinished = j.status !== "done" && j.status !== "error";
     const openLabel = unfinished ? "Продолжить" : "Открыть";
     card.innerHTML = `
-      <div class="thumb">${j.render && j.render.poster ? `<img src="${API + j.render.poster}" alt="" loading="lazy" decoding="async">` : `<div class="ph">9:16</div>`}</div>
+      <div class="thumb">${j.render && j.render.poster ? `<img src="${escapeHtml(API + j.render.poster)}" alt="" loading="lazy" decoding="async">` : `<div class="ph">9:16</div>`}</div>
       <div class="inf">
-        <b>${j.selected ? ({short:"Короткий",medium:"Средний",long:"Длинный"}[j.selected]||j.selected) : "Видео"} · ${fmtDur(j.duration)}</b>
+        <b>${j.selected ? ({short:"Короткий",medium:"Средний",long:"Длинный"}[j.selected]||"Видео") : "Видео"} · ${fmtDur(j.duration)}</b>
         <span>${dateStr}</span>
         <span class="st ${stCls}">${stLabel}</span>
-        ${j.error ? `<div class="err" style="margin-top:4px">${String(j.error).slice(0,90)}</div>` : ""}
+        ${j.error ? `<div class="err" style="margin-top:4px">${escapeHtml(String(j.error).slice(0,90))}</div>` : ""}
       </div>
       <div style="display:flex;flex-direction:column;gap:6px">
-        <button class="icon-btn" data-open="${j.job_id}" aria-label="${openLabel}" title="${openLabel}"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
-        <button class="icon-btn danger" data-del="${j.job_id}" aria-label="Удалить"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>
+        <button class="icon-btn" data-open="${escapeHtml(j.job_id)}" aria-label="${openLabel}" title="${openLabel}"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button class="icon-btn danger" data-del="${escapeHtml(j.job_id)}" aria-label="Переместить в корзину"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>
       </div>`;
     box.appendChild(card);
   }
@@ -1366,36 +1403,29 @@ function renderLibrary(){
 document.addEventListener("click", async e => {
   const open = e.target.closest("[data-open]");
   if (open){
-    state.job = open.dataset.open; saveLocal(); go("editor"); startPoll(); return;
+    if (deleting.has(open.dataset.open)) return;
+    clearJob(); state.job = open.dataset.open; go("editor"); startPoll(); return;
   }
   const del = e.target.closest("[data-del]");
   if (del){
     const jid = del.dataset.del;
-    if (!confirm("Удалить ролик? Действие необратимо.")) return;
+    if (deleting.has(jid) || !confirm("Переместить ролик в корзину? Он исчезнет из списка. Файлы останутся на сервере.")) return;
+    deleting.add(jid);
+    del.disabled = true;
     try {
-      await api("/api/jobs/"+jid, {method:"DELETE"});
-      if (state.job === jid){ state.job = null; saveLocal(); showEd("upload"); }
-      toast("Удалено");
+      const data = await (await api("/api/jobs/"+encodeURIComponent(jid), {method:"DELETE"})).json();
+      if (data.deleted !== "trash") throw new Error("Сервер не подтвердил перенос в корзину.");
+      if (state.job === jid){ clearJob(); showEd("upload"); if (state.screen === "settings") go("editor"); }
+      toast("Перемещено в корзину");
       loadLibrary();
     } catch(err){ toast(err.message); }
+    finally { deleting.delete(jid); del.disabled = false; }
   }
 });
 
-function refreshBalance(){
-  renderDrives();
-  $("bal-hint").textContent = state.drives > 0
-    ? `Хватит на ${state.drives} ${state.drives === 1 ? "монтаж" : "монтажа"}.`
-    : "Один заезд — один полный монтаж ролика.";
-  qsa("#pkg-list .pkg").forEach(p => p.classList.toggle("on", p.dataset.pkg === state.pkg));
-}
-qsa("#pkg-list .pkg").forEach(p => p.onclick = () => {
-  state.pkg = p.dataset.pkg;
-  qsa("#pkg-list .pkg").forEach(x => x.classList.toggle("on", x === p));
-  haptic("light");
-});
-$("btn-buy").onclick = () => toast("Оплата появится позже — пакеты пока недоступны");
-
 function openSettings(from){
+  if (state.rendering) return;
+  if (effects === null) loadEffects();
   state.settingsFrom = from || state.screen;
   applyPreview();
   go("settings");
@@ -1403,6 +1433,21 @@ function openSettings(from){
 $("btn-open-settings").onclick = () => openSettings();
 $("btn-settings-2").onclick = () => openSettings();
 $("settings-back").onclick = () => go(state.settingsFrom || "editor");
+
+// Keep native button state in sync for assistive technology. Existing handlers
+// remain the sole owners of selection, style changes and navigation.
+const settingsSelection = new MutationObserver(changes => {
+  for (const {target} of changes) target.setAttribute("aria-pressed", String(target.classList.contains("on")));
+});
+qsa("#scr-settings :is(.tabs-mini,.chips,.fontrow,.seg,.swatches) button").forEach(b => {
+  b.setAttribute("aria-pressed", String(b.classList.contains("on")));
+  settingsSelection.observe(b, {attributes:true, attributeFilter:["class"]});
+});
+function paintRange(input){
+  const progress = (Number(input.value)-Number(input.min))/(Number(input.max)-Number(input.min));
+  input.style.setProperty("--fill", (100 * progress) + "%");
+}
+qsa("#scr-settings input[type=range]").forEach(input => input.addEventListener("input", () => paintRange(input)));
 
 qsa("#set-tabs button").forEach(b => b.onclick = () => {
   qsa("#set-tabs button").forEach(x => x.classList.toggle("on", x === b));
@@ -1417,25 +1462,62 @@ qsa(".seg button").forEach(b => b.onclick = () => {
 function bindSwitch(id, key, cb){
   const el = $(id);
   el.classList.toggle("on", !!state.style[key]);
-  el.onclick = () => { state.style[key] = !state.style[key]; el.classList.toggle("on", state.style[key]); haptic(); applyPreview(); cb?.(); };
+  el.setAttribute("role","switch");
+  el.setAttribute("aria-label", el.closest(".swrow").querySelector("b").textContent);
+  el.onclick = () => { state.style[key] = !state.style[key]; el.classList.toggle("on", state.style[key]); el.setAttribute("aria-checked",String(state.style[key])); haptic(); applyPreview(); cb?.(); };
 }
-bindSwitch("sw-censor","censor");
+bindSwitch("sw-subs","subtitles");
+bindSwitch("sw-audio","enhanceAudio");
 bindSwitch("sw-bold","bold");
 bindSwitch("sw-italic","italic");
 bindSwitch("sw-upper","upper");
-bindSwitch("sw-title","titleOn");
+bindSwitch("sw-title","titleOn", syncEffects);
 bindSwitch("sw-title-all","titleAll");
-bindSwitch("sw-title-track","titleTrack");
-bindSwitch("sw-zoom","zoom");
-bindSwitch("sw-4k","uhd", ()=>{ if (state.style.uhd) toast("4K — платный режим, включим позже"); });
+const effectControls = {
+  retouch: "sw-retouch",
+  autoInserts: "sw-inserts",
+  titleBehind: "sw-title-behind"
+};
+let effects;
+for (const [key, id] of Object.entries(effectControls)) bindSwitch(id, key);
+function effectLabel(key){
+  if (effects === undefined) return "Проверяем доступность…";
+  if (!effects) return "Нет данных о доступности";
+  return effects[key] === true ? "Доступно" : "Недоступно";
+}
+function syncEffects(){
+  for (const [key, id] of Object.entries(effectControls)){
+    const sw = $(id);
+    const available = effects?.[key] === true;
+    const needsTitle = key === "titleBehind" && !state.style.titleOn;
+    sw.disabled = !available || needsTitle;
+    const active = !sw.disabled && state.style[key];
+    sw.classList.toggle("on", active);
+    sw.setAttribute("aria-checked", String(active));
+    const label = $(sw.getAttribute("aria-describedby"));
+    label.textContent = available && needsTitle ? "Сначала включи заголовок" : effectLabel(key);
+    label.classList.toggle("available", !sw.disabled);
+  }
+  for (const badge of qsa("[data-effect]")){
+    if (badge.dataset.effect) badge.textContent = effectLabel(badge.dataset.effect);
+  }
+}
+async function loadEffects(){
+  try {
+    effects = await (await api("/api/effects")).json();
+  } catch {
+    effects = null;
+  }
+  syncEffects();
+}
 
+bindSwitch("sw-zoom","zoom");
 const FONT_STACK = {
-  montserrat: "'Montserrat','DejaVu Sans',sans-serif",
-  oswald: "'Oswald','DejaVu Sans',sans-serif",
-  rubik: "'Rubik','DejaVu Sans',sans-serif",
-  unbounded: "'Unbounded','DejaVu Sans',sans-serif",
-  russo: "'Russo One','DejaVu Sans',sans-serif",
-  dejavu: "'DejaVu Sans',sans-serif"
+  dejavu: "'DejaVu Sans',sans-serif",
+  "dejavu-serif": "'DejaVu Serif',serif",
+  "dejavu-mono": "'DejaVu Sans Mono',monospace",
+  liberation: "'Liberation Sans',sans-serif",
+  "liberation-serif": "'Liberation Serif',serif"
 };
 qsa("#font-row button").forEach(b => {
   b.onclick = () => {
@@ -1444,7 +1526,6 @@ qsa("#font-row button").forEach(b => {
     applyPreview();
   };
 });
-$("btn-own-font").onclick = () => toast("Свои шрифты — в следующей версии");
 
 qsa("#color-row [data-c]").forEach(b => {
   b.onclick = () => {
@@ -1479,13 +1560,10 @@ function slider(id, labelId, key, fmt){
   r.addEventListener("input", () => { state.style[key] = Number(r.value); l.textContent = fmt(r.value); applyPreview(); });
 }
 slider("rng-size","lbl-size","size", v => v+"%");
-slider("rng-width","lbl-width","width", v => v+"%");
-slider("rng-letter","lbl-letter","letter", v => v+"%");
-slider("rng-line","lbl-line","line", v => v+"%");
 slider("rng-margin","lbl-margin","margin", v => v);
 slider("rng-outline","lbl-outline","outline", v => v);
 slider("rng-shadow","lbl-shadow","shadow", v => v);
-slider("rng-title-size","lbl-title-size","titleSize", v => v+"%");
+slider("rng-title-size","lbl-title-size","titleSize", v => v);
 
 $("inp-title").oninput = e => {
   state.style.title = e.target.value;
@@ -1495,6 +1573,8 @@ $("inp-title").oninput = e => {
 
 function applyPreview(){
   const st = state.style;
+  $("caption-position").textContent = "X " + st.position_x + "% · Y " + st.position_y + "%";
+  $("color-value").textContent = st.color;
   // Preview-only zoom hint: scales the source frame in the phone mockups.
   // Subtitles (.ovl), the Reels layer and the finished #result video are untouched.
   for (const id of ["src-video", "pv-video"]){
@@ -1506,12 +1586,13 @@ function applyPreview(){
     const sub = $(subId), ts = $(titleId), tw = $(titleWrapId);
     if (!sub) continue;
     const s = sub.querySelector(".s");
-    s.textContent = sample;
+    sub.classList.toggle("hidden", !st.subtitles);
+    s.textContent = st.subMode === "word" ? sample.split(" ").pop() : sample;
     s.style.fontFamily = FONT_STACK[st.font] || FONT_STACK.dejavu;
-    s.style.fontWeight = st.bold ? 800 : 700;
+    s.style.fontWeight = st.bold ? 700 : 400;
     s.style.fontStyle = st.italic ? "italic" : "normal";
     s.style.color = st.color;
-    s.style.fontSize = (15 * st.size/100) + "px";
+    s.style.fontSize = "clamp(9px, " + (Math.round(18 * st.size / 100) / 2.88) + "cqh, 40px)";
     s.style.letterSpacing = (st.letter/100) + "em";
     s.style.lineHeight = 1.18 + st.line/100;
     const bw = Math.max(0, st.outline);
@@ -1524,8 +1605,12 @@ function applyPreview(){
     s.style.paintOrder = "stroke fill";
     const ovl = sub.closest(".ovl");
     ovl.style.textAlign = st.align === 1 ? "left" : st.align === 3 ? "right" : "center";
-    ovl.style.paddingLeft = ovl.style.paddingRight = ((100 - st.width)/2) + "%";
-    sub.style.bottom = Math.max(2, st.margin/6) + "%";
+    ovl.style.padding = "0";
+    ovl.style.left = st.position_x + "%";
+    ovl.style.top = st.position_y + "%";
+    ovl.style.right = "auto"; ovl.style.bottom = "auto";
+    ovl.style.width = "68%";
+    ovl.style.transform = `translate(-${st.align === 1 ? 0 : st.align === 3 ? 100 : 50}%, -100%)`;
   }
   const showTitle = st.titleOn && (st.title || "").trim().length > 0;
   for (const [twId, txtId] of [["ovl-title","ovl-title-t"],["pv-title","pv-title-t"]]){
@@ -1535,28 +1620,29 @@ function applyPreview(){
     if (!showTitle) continue;
     tx.textContent = st.upper ? st.title.toUpperCase() : st.title;
     tx.style.fontFamily = FONT_STACK[st.font] || FONT_STACK.dejavu;
-    tx.style.fontSize = (st.titleSize * 1.7) + "px";
-    tx.style.fontWeight = 800;
+    tx.style.fontSize = "clamp(9px, " + (st.titleSize / 2.88) + "cqh, 40px)";
+    tx.style.fontWeight = st.bold ? 700 : 400;
+    tx.style.fontStyle = st.italic ? "italic" : "normal";
     tx.style.color = st.color;
     tx.style.textShadow = "0 2px 14px rgba(0,0,0,.6)";
   }
 }
 
 function syncSettingsUI(){
+  syncEffects();
   const st = state.style;
-  for (const [id,key] of [["sw-censor","censor"],["sw-bold","bold"],["sw-italic","italic"],["sw-upper","upper"],
-    ["sw-title","titleOn"],["sw-title-all","titleAll"],["sw-title-track","titleTrack"],["sw-zoom","zoom"],["sw-4k","uhd"]]){
+  for (const [id,key] of [["sw-subs","subtitles"],["sw-audio","enhanceAudio"],["sw-censor","censor"],["sw-bold","bold"],["sw-italic","italic"],["sw-upper","upper"],
+    ["sw-title","titleOn"],["sw-title-all","titleAll"],["sw-zoom","zoom"],["sw-4k","uhd"]]){
     $(id).classList.toggle("on", !!st[key]);
+    $(id).setAttribute("aria-checked",String(!!st[key]));
   }
   $("rng-size").value = st.size; $("lbl-size").textContent = st.size+"%";
-  $("rng-width").value = st.width; $("lbl-width").textContent = st.width+"%";
-  $("rng-letter").value = st.letter; $("lbl-letter").textContent = st.letter+"%";
-  $("rng-line").value = st.line; $("lbl-line").textContent = st.line+"%";
   $("rng-margin").value = st.margin; $("lbl-margin").textContent = st.margin;
   $("rng-outline").value = st.outline; $("lbl-outline").textContent = st.outline;
   $("rng-shadow").value = st.shadow; $("lbl-shadow").textContent = st.shadow;
-  $("rng-title-size").value = st.titleSize; $("lbl-title-size").textContent = st.titleSize+"%";
+  $("rng-title-size").value = st.titleSize; $("lbl-title-size").textContent = st.titleSize;
   $("inp-title").value = st.title || ""; $("lbl-title-len").textContent = (st.title||"").length+"/60";
+  qsa("#scr-settings input[type=range]").forEach(paintRange);
   $("color-custom").value = st.color;
   qsa("#color-row [data-c]").forEach(x => x.classList.toggle("on", x.dataset.c.toLowerCase() === String(st.color).toLowerCase()));
   qsa("#font-row button").forEach(x => x.classList.toggle("on", x.dataset.f === st.font));
@@ -1567,9 +1653,41 @@ function syncSettingsUI(){
   applyPreview();
 }
 
+
+// Dragging is limited to the settings preview so play controls stay usable.
+{
+  const sub = $("pv-sub"), phone = $("pv-phone");
+  sub.setAttribute("role", "button");
+  sub.setAttribute("tabindex", "0");
+  sub.setAttribute("aria-label", "Положение субтитров, перемещайте пальцем или стрелками");
+  function move(x, y) {
+    state.style.position_x = Math.round(Math.max(10, Math.min(90, x)));
+    state.style.position_y = Math.round(Math.max(10, Math.min(90, y)));
+    sub.setAttribute("aria-label", `Положение субтитров ${state.style.position_x}%, ${state.style.position_y}%. Перемещайте стрелками`);
+    applyPreview();
+  }
+  sub.addEventListener("pointerdown", e => { e.preventDefault(); sub.setPointerCapture(e.pointerId); });
+  sub.addEventListener("pointermove", e => {
+    if (!sub.hasPointerCapture(e.pointerId)) return;
+    const r = phone.getBoundingClientRect(); move((e.clientX-r.left)/r.width*100, (e.clientY-r.top)/r.height*100);
+  });
+  sub.addEventListener("keydown", e => {
+    const d = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if (!d) return; e.preventDefault(); move(state.style.position_x+d[0],state.style.position_y+d[1]);
+  });
+}
+
 function styleToApi(){
   const st = state.style;
   return {
+    enhanceAudio: !!st.enhanceAudio,
+    retouch: effects?.retouch === true && st.retouch,
+    autoInserts: effects?.autoInserts === true && st.autoInserts,
+    titleBehind: effects?.titleBehind === true && st.titleOn && st.titleBehind,
+    subtitles: st.subtitles,
+    mode: st.subMode === "word" ? "words" : "phrases",
+    titleAll: st.titleAll,
+    titleSize: st.titleSize,
     font: st.font || "dejavu",
     size: Math.round(18 * st.size / 100),
     outline: st.outline,
@@ -1580,31 +1698,65 @@ function styleToApi(){
     italic: !!st.italic,
     align: st.align,
     margin_v: st.margin,
+    position_x: st.position_x, position_y: st.position_y,
     bg: st.bg,
     title: st.titleOn ? st.title : "",
     zoom: !!st.zoom,
     zoomMode: st.zoomMode === "smooth" ? "smooth" : "sharp"
   };
 }
-async function saveStyle(silent){
-  saveLocal();
-  if (!state.job) { if (!silent) toast("Стиль сохранён"); return; }
+function restoreStyle(saved){
+  const st = {...defaults};
+  for (const key of ["enhanceAudio","retouch","autoInserts","titleBehind","subtitles","bold","italic","color","outline","shadow","align","title","titleSize","titleAll","zoom","zoomMode"]){
+    if (typeof saved[key] === typeof st[key]) st[key] = saved[key];
+  }
+  if (Object.hasOwn(FONT_STACK,saved.font)) st.font = saved.font;
+  st.upper = !!saved.uppercase;
+  st.titleOn = !!st.title.trim();
+  st.bg = saved.bg === "dark" ? "dark" : "none";
+  st.margin = saved.margin_v ?? st.margin;
+  st.position_x = saved.position_x ?? st.position_x;
+  st.position_y = saved.position_y ?? st.position_y;
+  st.subMode = saved.mode === "words" ? "word" : "phrase";
+  if (saved.size) st.size = Math.round(saved.size * 100 / 18);
+  state.style = st;
+  syncSettingsUI();
+}
+async function saveStyle(){
+  if (!state.job) throw new Error("Сначала открой ролик.");
+  const missing = Object.keys(effectControls).filter(key => state.style[key] && effects?.[key] !== true);
+  if (missing.length){
+    const labels = missing.map(key => $(effectControls[key]).getAttribute("aria-label"));
+    if (!confirm("Нельзя применить настройки «" + labels.join("», «") + "». Сохранить без них?")){
+      throw new Error("Сохранение отменено");
+    }
+    for (const key of missing) state.style[key] = false;
+    syncEffects();
+  }
+  if (state.style.titleOn && !state.style.title.trim()) throw new Error("Введи заголовок или выключи его.");
+  await api("/api/jobs/"+encodeURIComponent(state.job)+"/style", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({style: styleToApi()})
+  });
+}
+async function submitSettings(leave){
+  if (state.saving || state.rendering) return;
+  const generation = state.generation;
+  state.saving = true;
+  qs("#scr-settings").inert = true;
   try {
-    await api(`/api/jobs/${state.job}/style`, {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({style: styleToApi()})
-    });
-    if (!silent) toast("Стиль сохранён");
-  } catch(e){
-    if (!silent) toast("Не сохранилось: " + e.message);
+    await saveStyle();
+    if (generation !== state.generation || state.screen !== "settings") return;
+    if (leave) go("editor");
+    toast("Настройки сохранены для следующего монтажа");
+  } catch(e){ toast(e.message); }
+  finally {
+    state.saving = false;
+    qs("#scr-settings").inert = false;
   }
 }
-$("btn-save-style").onclick = () => saveStyle(false);
-$("btn-apply-style").onclick = () => {
-  applyPreview(); saveLocal();
-  go(state.settingsFrom || "editor");
-  toast("Стиль применён");
-};
+$("btn-save-style").onclick = () => submitSettings(false);
+$("btn-apply-style").onclick = () => submitSettings(true);
 
 function togglePlay(videoId){
   const v = $(videoId);
@@ -1613,22 +1765,56 @@ function togglePlay(videoId){
 }
 $("btn-preview").onclick = () => togglePlay("src-video");
 $("pv-play").onclick = () => togglePlay("pv-video");
+for (const [videoId, buttonId] of [["src-video", "btn-preview"], ["pv-video", "pv-play"]]) {
+  const video = $(videoId), button = $(buttonId);
+  function syncPlayButton() {
+    const playing = !video.paused && !video.ended;
+    button.setAttribute("aria-label", playing ? "Пауза" : "Воспроизвести");
+    button.innerHTML = playing
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM14 5h4v14h-4z" fill="currentColor" stroke="none"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>';
+  }
+  video.addEventListener("play", syncPlayButton);
+  video.addEventListener("pause", syncPlayButton);
+  video.addEventListener("ended", syncPlayButton);
+  syncPlayButton();
+}
 
 
 $("new-job").onclick = () => { clearJob(); showEd("upload"); };
 $("back-btn").onclick = () => { clearJob(); showEd("upload"); };
-$("btn-favorite").onclick = () => toast("Избранное — в следующей версии");
 $("pf-clear").onclick = () => {
   if (!confirm("Сбросить локальные данные? Аккаунт и ролики не пострадают.")) return;
-  localStorage.removeItem("kleos_job"); localStorage.removeItem("kleos_style"); localStorage.removeItem("kleos_drives");
-  state.job = null; state.drives = 0; renderDrives(); toast("Локальные данные сброшены");
+  try {
+    for (const key of ["kleos_job","kleos_style","kleos_drives"]) localStorage.removeItem(key);
+    clearJob(); showEd("upload"); toast("Локальные данные сброшены");
+  } catch { toast("Хранилище недоступно"); }
 };
-function clearJob(){ state.job = null; saveLocal(); clearInterval(state.poll); clearInterval(state.renderPoll); state.summary = null; }
+function clearJob(){
+  state.generation++;
+  state.job = state.summary = state.delivery = null;
+  state.editing = false;
+  clearTimeout(state.poll);
+  $("render-eta").textContent = "";
+  $("up-progress").classList.add("hidden");
+  for (const id of ["src-video","pv-video","result"]){
+    const video = $(id);
+    video.pause();
+    video.removeAttribute("src"); video.removeAttribute("poster");
+    delete video.dataset.src; delete video.dataset.poster;
+    video.load();
+  }
+  $("dl").removeAttribute("href");
+  $("src-empty").classList.remove("hidden");
+  $("pv-empty").classList.remove("hidden");
+}
 
 qsa("#seg button").forEach(b => b.onclick = async () => {
   // Switching length only selects a prepared plan: no /render POST, no new job.
   const v = b.dataset.v;
-  if (v === state.variant) return;
+  if ((v === state.variant && state.summary?.selected === v) || state.editing || state.rendering) return;
+  state.editing = true;
+  const generation = state.generation;
   const prev = state.variant;
   state.variant = v;
   try {
@@ -1636,32 +1822,31 @@ qsa("#seg button").forEach(b => b.onclick = async () => {
       const r = await api(`/api/jobs/${state.job}/select`, {
         method:"POST", headers:{"Content-Type":"application/json"},
         body: JSON.stringify({variant: state.variant})});
-      state.summary = await r.json();
+      const summary = await r.json();
+      if (state.generation !== generation) return;
+      state.summary = summary;
     }
     trackEvent("scenario_selected", state.job);
   } catch(e){
+    if (state.generation !== generation) return;
     state.variant = prev;
     toast(e.message);
   }
+  state.editing = false;
   renderScripts();
 });
-$("job-refresh").onclick = refreshJobStatus;
+$("job-refresh").onclick = startPoll;
 $("render-btn").onclick = doRender;
 
 (async function boot(){
-  loadLocal();
+  loadEffects();
+  refreshBalance();
+  claimOffer();
   trackEvent("app_open");
   syncSettingsUI();
-  renderDrives();
+
   const u = tg?.initDataUnsafe?.user;
   if (u){ $("pf-name").textContent = [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || "Пользователь"; $("pf-avatar").textContent = (u.first_name || "K")[0].toUpperCase(); }
-  // Never auto-enter an old editor on boot, even if kleos_job is present.
-  // Do not clear server jobs or stored ids: an unfinished job stays available
-  // in "Мои ролики" and is opened only by an explicit tap.
-  state.job = null;
-  clearInterval(state.poll); state.poll = null;
-  clearInterval(state.renderPoll); state.renderPoll = null;
-  state.summary = null;
   go("editor");
   showEd("upload");
 })();
@@ -1685,16 +1870,16 @@ $("render-btn").onclick = doRender;
   const mNext = document.getElementById("car-m-next");
   const SLIDES = [
     {
-      title: "Мягкая ретушь", kick: "",
+      title: "Мягкая ретушь", effect: "retouch",
       img: "./demo/skin.webp",
       alt: "Иллюстрация: мягкая ретушь на портрете, слева — кожа до, справа — после",
-      note: "Иллюстрация: слева кожа до ретуши, справа — после. Мягкая ретушь пока в разработке."
+      note: "Иллюстрация ретуши. Сглаживание применяется к коже на распознанном лице. Результат зависит от света и ракурса."
     },
     {
-      title: "ИИ-вставки", kick: "",
+      title: "ИИ-вставки", effect: "autoInserts",
       img: "./demo/insert.webp",
       alt: "Иллюстрация: ИИ-вставка — слева кадр с кофе, справа в нижнюю часть добавлена вставка с зёрнами",
-      note: "Иллюстрация: кадр с кофе, справа в нижнюю часть добавлена вставка с зёрнами. ИИ-вставки пока в разработке."
+      note: "Пример композиции с кофе. При монтаже используются готовые значки. Их выбор зависит от ключевых слов в речи. Фотографии не генерируются."
     },
     {
       title: "Субтитры", kick: "",
@@ -1747,7 +1932,7 @@ $("render-btn").onclick = doRender;
   let raf = 0;
   rail.addEventListener("scroll", () => {
     if (raf) return;
-    raf = requestAnimationFrame(() => { raf = 0; setActive(nearest()); });
+    raf = requestAnimationFrame(() => { raf = 0; if (modal.classList.contains("hidden")) setActive(nearest()); });
   }, { passive: true });
   prevBtn.addEventListener("click", () => { goTo(cur - 1); haptic(); });
   nextBtn.addEventListener("click", () => { goTo(cur + 1); haptic(); });
@@ -1755,11 +1940,12 @@ $("render-btn").onclick = doRender;
     goTo(Number(d.dataset.goSlide)); haptic();
   }));
   rail.addEventListener("keydown", e => {
-    if (e.key === "ArrowRight"){ e.preventDefault(); goTo(cur + 1); }
-    else if (e.key === "ArrowLeft"){ e.preventDefault(); goTo(cur - 1); }
+    if (e.key === "ArrowRight"){ e.preventDefault(); goTo(cur + 1); cards[cur].focus({preventScroll:true}); }
+    else if (e.key === "ArrowLeft"){ e.preventDefault(); goTo(cur - 1); cards[cur].focus({preventScroll:true}); }
     else if (e.key === "Enter" || e.key === " "){
       e.preventDefault();
       const card = e.target.closest && e.target.closest(".car-card");
+      if (e.repeat) return;
       openView(card ? Number(card.dataset.slide) : cur, card || rail);
     }
   });
@@ -1773,7 +1959,8 @@ $("render-btn").onclick = doRender;
     const s = SLIDES[i];
     mImg.src = s.img; mImg.alt = s.alt;
     mTitle.textContent = s.title;
-    mKick.textContent = s.kick;
+    mKick.dataset.effect = s.effect || "";
+    mKick.textContent = s.effect ? effectLabel(s.effect) : s.kick;
     mKick.classList.toggle("car-kick--concept", i < 2);
     mNote.textContent = s.note;
     mCount.textContent = (i + 1) + " / " + SLIDES.length;
@@ -1787,6 +1974,8 @@ $("render-btn").onclick = doRender;
     opening = p ? { x: p.x, y: p.y, t: performance.now() } : null;
     renderModal(i);
     modal.classList.remove("hidden");
+    qs(".app").inert = true;
+    qs(".car-sheet").scrollTop = 0;
     document.documentElement.style.overflow = "hidden";
     document.getElementById("car-close").focus({ preventScroll: true });
     if (window.Telegram?.WebApp?.HapticFeedback) { try { tg?.HapticFeedback?.impactOccurred?.("light"); } catch(e){} }
@@ -1803,14 +1992,17 @@ $("render-btn").onclick = doRender;
     opening = null;
     modal.classList.add("hidden");
     document.documentElement.style.overflow = "";
-    goTo(cur, false);
+    qs(".app").inert = false;
+    goTo(lastFocus?.dataset.slide != null ? Number(lastFocus.dataset.slide) : cur, false);
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
   }
   function stepModal(d){
     const n = cur + d;
     if (n < 0 || n >= SLIDES.length) return;
     cur = n;
+    const focused = document.activeElement;
     renderModal(cur);
+    if (focused.disabled) (focused === mNext ? mPrev : mNext).focus({preventScroll:true});
   }
   function modalFocusables(){
     return [...modal.querySelectorAll("button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])")]
@@ -1819,6 +2011,7 @@ $("render-btn").onclick = doRender;
   // Swallow the second click of a fast double-click: it must neither close the
   // just-opened modal nor fall through to the page under the just-closed one.
   document.addEventListener("click", e => {
+    if (!pointOf(e)) return;
     const x = e.clientX, y = e.clientY;
     if (!modal.classList.contains("hidden")){
       if (nearPoint(x, y, opening, 400)){ e.preventDefault(); e.stopPropagation(); }
@@ -1826,6 +2019,12 @@ $("render-btn").onclick = doRender;
       guard = null;
       e.preventDefault();
       e.stopPropagation();
+    }
+  }, true);
+  // A second pointerdown can steal restored focus before click fires.
+  document.addEventListener("pointerdown", e => {
+    if (nearPoint(e.clientX, e.clientY, modal.classList.contains("hidden") ? guard : opening, 400)){
+      e.preventDefault(); e.stopPropagation();
     }
   }, true);
   document.getElementById("car-close").addEventListener("click", closeView);
@@ -1838,6 +2037,7 @@ $("render-btn").onclick = doRender;
   });
   document.addEventListener("keydown", e => {
     if (modal.classList.contains("hidden")) return;
+    if (["Escape","ArrowRight","ArrowLeft"].includes(e.key)) e.preventDefault();
     if (e.key === "Escape") closeView();
     else if (e.key === "ArrowRight") stepModal(1);
     else if (e.key === "ArrowLeft") stepModal(-1);

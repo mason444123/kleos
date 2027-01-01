@@ -598,7 +598,7 @@ h1{ color: var(--ink); }
 #scr-profile #pf-clear{ color: var(--bad-ink) !important; }
 
 /* toast: light pill */
-.toast{
+#toast{
   background: rgba(255,255,255,.88);
   border: 1px solid var(--line);
   color: var(--ink);
@@ -625,7 +625,7 @@ h1{ color: var(--ink); }
   --dock-lens-depth: inset 0 1px 0 rgba(255,255,255,.96), 0 8px 18px -8px rgba(26,36,64,.3);
 }
 .tabs .tabs-in::before{
-  background: linear-gradient(180deg, rgba(255,255,255,.42) 0%, rgba(246,248,255,.26) 100%);
+  background: linear-gradient(180deg, rgba(255,255,255,.82) 0%, rgba(246,248,255,.76) 100%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
   box-shadow: 0 12px 32px -14px rgba(26,36,64,.38), inset 0 1px 0 rgba(255,255,255,.94), inset 0 -1px 0 rgba(255,255,255,.5);
@@ -768,3 +768,39 @@ h1{ color: var(--ink); }
   #scr-profile .list:not(.docs) .ic{width:34px;height:34px;flex-basis:34px;border-radius:11px}
   #scr-profile .docs .li{padding:7px 10px;gap:9px}
 }
+
+/* Narrow phones and long server/user strings. */
+#pf-name, #job-stage, #job-error, #scr-text, .ph-t, .vcard .inf, #toast, .ovl, #up-text, .dlv-note { overflow-wrap:anywhere; }
+#scr-settings :is(.sw, .chips button, input):disabled { opacity:.5; cursor:not-allowed; }
+#scr-settings .fontrow button { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+#scr-settings .fld label { flex-wrap:wrap; }
+#first-offer { margin-bottom:16px; padding:16px; color:var(--ink); }
+#first-offer p { margin:8px 0 12px; font-size:14px; line-height:1.45; color:var(--mut); }
+#dismiss-offer { color:var(--accent); background:var(--accent-soft); }
+.car-sub { color:#fff; font-weight:600; }
+.car-sheet:focus-within { scroll-padding:16px; }
+#ed-job, #scr-balance, #scr-profile, #scr-settings, #ed-scripts { overflow-wrap:anywhere; }
+#scr-settings .swrow .txt { min-width:0; }
+#scr-settings input.inp { max-width:100%; min-width:0; }
+#scr-settings .row, #ed-scripts .row { flex-wrap:wrap; }
+#scr-settings .row button, #ed-scripts .row :is(button,a) { white-space:normal; height:auto; line-height:1.3; }
+.car-sheet .car-figcap span { color:white; }
+.car-sheet .car-kick { background:var(--accent-soft); color:var(--accent-press); }
+:is(#ed-scripts,#scr-settings) .phone :is(.ph-empty,.badge) { color:#eee; }
+:is(#ed-scripts,#scr-settings) .phone .tools .icon-btn { background:rgba(255,255,255,.88); color:var(--ink); }
+.phone .ovl.title { top:max(54px,9%); }
+.phone .ovl :is(.t,.s) { max-width:100%; overflow-wrap:anywhere; }
+@supports (container-type:size) {
+  .phone { container-type:size; }
+}
+
+/* Render effects use the same six-tab inspector as captions. */
+#scr-settings .effects-card { padding:0 16px; border-radius:18px; }
+#scr-settings .effects-card .swrow:last-child { border-bottom:0; }
+#scr-settings .effect-note {
+  padding:12px 14px; margin:0 0 12px; border-radius:12px;
+  background:var(--accent-soft); color:var(--ink); font-size:13px; line-height:1.45;
+}
+#scr-settings .effect-status { display:block; margin-top:7px; color:var(--mut); font-size:12px; }
+#scr-settings .effect-status.available { color:var(--accent-press); font-weight:600; }
+#scr-settings .swrow .txt span { line-height:1.4; }

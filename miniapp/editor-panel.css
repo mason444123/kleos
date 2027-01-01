@@ -1,0 +1,19 @@
+/* The editing panel: keep controls and their existing handlers intact. */
+#ed-scripts #seg { display:flex; gap:3px; padding:4px; margin:4px 0 16px; border:1px solid var(--line); border-radius:14px; background:var(--glass-solid); box-shadow:none; }
+#ed-scripts #seg::before { content:none; }
+#ed-scripts #seg button { flex:1; min-height:42px; padding:8px; border:0; border-radius:10px; font-family:inherit; font-size:13px; font-weight:600; line-height:1.2; color:var(--mut); background:transparent; }
+#ed-scripts #seg button.on { color:var(--accent-press); background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent-line); }
+#ed-scripts > .card.glass { padding:16px; margin:0 0 18px; border-radius:16px; box-shadow:none; }
+#ed-scripts > .card.glass:has(#scr-meta:empty):has(#scr-text:empty) { display:none; }
+#ed-scripts #scr-meta:not(:empty) { padding-bottom:10px; font-size:12px; }
+#ed-scripts .sec { margin:18px 0 10px; font-family:inherit; font-size:13px; font-weight:700; letter-spacing:0; text-transform:none; color:var(--ink); }
+#ed-scripts #phrases { display:grid; gap:8px; border:0; }
+#ed-scripts #phrases:empty::after { content:'Фразы появятся после обработки видео'; display:block; padding:16px; border:1px dashed var(--line); border-radius:14px; color:var(--mut); font-size:13px; line-height:1.45; }
+#ed-scripts #phrases .ph { min-height:52px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--glass-solid); }
+#ed-scripts #phrases .ph::before { font-family:inherit; font-weight:600; }
+#ed-scripts #phrases .tchk { border-radius:6px; }
+#ed-scripts > .row { gap:8px; margin-top:20px!important; }
+#ed-scripts > .row :is(.cta,.sec-cta) { min-height:50px; border-radius:12px; font-size:14px; font-weight:700; }
+#ed-scripts #back-btn { min-height:46px; border-radius:12px; margin-top:10px!important; }
+#ed-scripts #render-eta:empty { display:none; }
+@media (max-width:350px) { #ed-scripts #seg button { font-size:12px; } #ed-scripts > .row :is(.cta,.sec-cta) { font-size:13px; } }
