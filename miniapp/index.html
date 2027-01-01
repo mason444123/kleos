@@ -678,6 +678,7 @@
           <input type="file" id="resume-file" accept="video/*,.mov,.mkv,.webm" style="position:absolute;width:1px;height:1px;opacity:0">
         </label>
         <button id="open-upload-job" class="ghost hidden" type="button" style="margin-top:8px">Открыть ролик</button>
+        <button id="cancel-upload" class="ghost hidden" type="button" style="margin-top:8px">Начать другую загрузку</button>
       </div>
       <div class="stat2">
         <div class="box glass"><b id="lib-done">0</b><span>готовых</span></div>
@@ -854,9 +855,10 @@ async function api(path, opts={}){
   try {
     r = await fetch(API+path, {...opts, signal:controller.signal, headers: headers(opts.headers||{})});
   } catch (e) {
+    diag('api_error','api',e.name === 'AbortError'?'timeout':'network');
     throw new Error(e.name === "AbortError" ? "Сервер не ответил вовремя." : "Ошибка соединения.");
   } finally { clearTimeout(timeout); }
-  if (!r.ok){ let t=""; try{ t = (await r.json()).detail || r.statusText; }catch{ t=r.statusText; }
+  if (!r.ok){ diag('api_error','api','http',r.status); let t=""; try{ t = (await r.json()).detail || r.statusText; }catch{ t=r.statusText; }
     throw new Error(typeof t === "string" ? t : "Проверь настройки ролика."); }
   return r;
 }
@@ -894,6 +896,15 @@ function trackEvent(event, jobId){
     }).catch(() => {});
   } catch(e){}
 }
+function diag(event, stage='none', reason='none', http_status=0, progress=0, job_id=''){
+  const init=analyticsInitData(); if (!init) return;
+  const payload={event,stage,reason,http_status:Number.isInteger(http_status)?http_status:0,
+    progress:Math.max(0,Math.min(100,Math.floor(progress)||0))};
+  if (/^[0-9a-f]{16}$/.test(job_id)) payload.job_id=job_id;
+  try { fetch(API+'/api/diagnostics',{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':init},body:JSON.stringify(payload),keepalive:true}).catch(()=>{}); } catch(_) {}
+}
+window.addEventListener('error',()=>diag('script_error','script','exception'));
+window.addEventListener('unhandledrejection',()=>diag('script_error','script','exception'));
 function toast(msg){
   const t = $("toast"); t.textContent = msg; t.classList.add("on");
   clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("on"), 2200);
@@ -939,6 +950,7 @@ qs("#scr-profile [data-go]").onkeydown = e => {
 const SCREENS = ["editor","settings","library","balance","profile"];
 function go(name){
   if (state.screen !== name) qsa("video").forEach(video => video.pause());
+  if (state.screen !== name && SCREENS.includes(name)) diag('navigation',name);
   state.screen = name;
   for (const s of SCREENS) $("scr-"+s).classList.toggle("on", s === name);
   qsa(".tab").forEach(b => b.classList.toggle("on", b.dataset.go === name));
@@ -985,6 +997,7 @@ function uploadView(text, offset=0, size=1, resume=false, open=false){
   $("resume-label").classList.toggle("hidden", !resume);
   $("resume-label").style.display = resume ? "block" : "none";
   $("open-upload-job").classList.toggle("hidden", !open);
+  $("cancel-upload").classList.toggle("hidden", !resume);
 }
 async function fingerprint(file){
   if (!globalThis.KleosSha?.sha256) throw new Error("Не загрузился модуль проверки видео. Обнови приложение.");
@@ -1010,6 +1023,8 @@ async function upload(file, previous=null){
   go("library");
   uploadView("Готовим видео…", 0, file.size);
   let lastOffset = 0;
+  let diagStage = 'hash', progressBucket = -1;
+  diag(previous ? 'upload_resume' : 'upload_start','hash','none',0,0,previous?.job_id||'');
   try {
     const hash = await fingerprint(file);
     if (previous && (previous.size !== file.size || previous.fingerprint !== hash)) throw new Error("Выбери то же самое видео, чтобы продолжить загрузку.");
@@ -1020,9 +1035,11 @@ async function upload(file, previous=null){
       uploadStore(session);
     }
     if (!session.job_id){
+      diagStage='create';
       const created = await uploadRequest("/api/uploads", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({size:file.size,upload_id:session.upload_id,sha256:hash})});
       session.job_id = created.job_id; uploadStore(session);
     }
+    diagStage='status';
     let status = await uploadRequest(`/api/uploads/${session.job_id}`);
     if (status.size !== file.size) throw new Error("Размер файла не совпадает с сохранённой загрузкой.");
     if (status.status !== "uploading"){
@@ -1032,27 +1049,33 @@ async function upload(file, previous=null){
     let offset = status.offset;
     lastOffset = offset;
     const chunkSize = Math.min(status.chunk_size || 4*1024*1024, 4*1024*1024);
+    diagStage='chunk';
     while (offset < file.size){
       uploadView(`Загружаю… ${Math.floor(offset/file.size*100)}%. Не закрывай приложение до завершения передачи.`, offset, file.size);
       try {
         const result = await uploadRequest(`/api/uploads/${session.job_id}/chunk?offset=${offset}`, {method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file.slice(offset, offset+chunkSize)});
         if (!(result.offset > offset && result.offset <= file.size)) throw new Error("Сервер вернул неверную позицию загрузки.");
         offset = result.offset; lastOffset = offset;
+        const bucket=Math.floor(offset/file.size*10);
+        if(bucket>progressBucket){progressBucket=bucket;diag('upload_progress','chunk','none',0,Math.floor(offset/file.size*100),session.job_id);}
       } catch (e){
         if (e.status === 409 && Number.isSafeInteger(e.body?.offset) && e.body.offset > offset && e.body.offset <= file.size){ offset=e.body.offset; lastOffset=offset; continue; }
         throw e;
       }
     }
+    diagStage='complete';
     uploadView("Видео передано. Проверяем файл…", file.size, file.size);
     await uploadRequest(`/api/uploads/${session.job_id}/complete`, {method:"POST"});
     uploadFinished(session.job_id);
   } catch (e){
+    diag('upload_error',diagStage,e.status?'http':e instanceof TypeError?'network':'exception',e.status||0,Math.floor(lastOffset/file.size*100),activeUpload?.job_id||'');
     if (activeUpload && e.status === 422){ uploadStore(null); uploadView(e.message || "Ошибка файла. Выбери видео заново.",0,file.size); if(state.screen === "library") loadLibrary(); }
     else if (activeUpload) uploadView(`${e.message || "Связь прервалась."} Выбери то же видео, чтобы продолжить с сохранённого места.`, lastOffset, file.size, true);
     else uploadView(e.message || "Не удалось начать загрузку.", 0, file.size);
   } finally { uploadBusy=false; $("file").disabled=false; $("resume-file").disabled=false; $("file").value=""; $("resume-file").value=""; }
 }
 function uploadFinished(jid){
+  diag('upload_complete','complete','none',0,100,jid);
   uploadStore(null); state.job=jid; jobStore(jid);
   uploadView("Видео загружено и передано на обработку. Можно закрыть приложение.", 1, 1, false, true);
   if (state.screen === "library") loadLibrary();
@@ -1075,12 +1098,18 @@ async function recoverUpload(){
 }
 function onPick(e){
   const f=e.target.files[0]; if (!f) return;
+  diag('upload_select','picker');
   if (f.size === 0){ toast("Файл пустой"); e.target.value=""; return; }
   if (f.size > 500*1024*1024){ toast("Файл больше 500 МБ"); e.target.value=""; return; }
   if (activeUpload){ e.target.value=""; go("library"); uploadView("Сначала продолжи текущую загрузку.",0,activeUpload.size,true); return; }
   upload(f);
 }
 $("resume-file").addEventListener("change", e=>{ const f=e.target.files[0]; if (f && activeUpload) upload(f, activeUpload); });
+$("cancel-upload").onclick=()=>{
+  if (uploadBusy || !activeUpload) return;
+  if (!confirm('Начать другую загрузку? Сохранённая часть текущего видео останется на сервере.')) return;
+  uploadStore(null); $("upload-card").classList.add("hidden"); go('editor');
+};
 $("open-upload-job").onclick=()=>{
   if (state.job){ go("editor"); startPoll(); return; }
   try { const jid=localStorage.getItem(JOB_KEY); if (jid && /^[0-9a-f]{16}$/.test(jid)){ state.job=jid; go("editor"); startPoll(); } } catch (_) {}
