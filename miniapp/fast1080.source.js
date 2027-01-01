@@ -5,10 +5,58 @@ async function directory(){if(!navigator.storage?.getDirectory) throw Error('OPF
 async function getSaved(key){if(!validKey(key))return null;try {const root=await directory();return await (await root.getFileHandle(key)).getFile();} catch (_) {return null;}}
 async function removeSaved(key){if(!validKey(key))return;try{const root=await directory();await root.removeEntry(key);}catch(_) {}}
 function randomKey(){const x=new Uint8Array(16);crypto.getRandomValues(x);return PREFIX+[...x].map(n=>n.toString(16).padStart(2,'0')).join('')+'.mp4';}
+async function estimate(file,options={}){
+ const cap=options.maxShortSide||1080;
+ let input;
+ try {
+  input=new Input({formats:ALL_FORMATS,source:new BlobSource(file)});
+  const videos=await input.getVideoTracks(), audios=await input.getAudioTracks();
+  const duration=await input.computeDuration();
+  if(videos.length!==1||audios.length>1||!Number.isFinite(duration)||duration<=0)return {eligible:false,reason:'tracks'};
+  const [width,height]=await Promise.all([videos[0].getDisplayWidth(),videos[0].getDisplayHeight()]);
+  if(Math.min(width,height)<=cap)return {eligible:false,reason:'already_small',width,height,duration,originalBytes:file.size};
+  const targetBitrate=options.bitrate||3_000_000;
+  const audioBitrate=options.audioBitrate||128_000;
+  const estimatedBytes=Math.ceil((targetBitrate+audioBitrate)*duration/8*1.08);
+  return {eligible:true,width,height,duration,originalBytes:file.size,estimatedBytes,expectedSavings:file.size-estimatedBytes,expectedSavingsRatio:1-estimatedBytes/file.size};
+ } catch(_){return {eligible:false,reason:'probe_failed'};} finally {input?.dispose();}
+}
+async function probeSpeed(options={}){
+ if(!globalThis.VideoEncoder||!globalThis.VideoFrame||!globalThis.OffscreenCanvas)return {supported:false,reason:'unsupported'};
+ const width=options.probeWidth||320,height=options.probeHeight||180,frames=options.probeFrames||12,fps=options.probeFps||24;
+ let encoder,canvas;
+ try {
+  const support=await VideoEncoder.isConfigSupported({codec:'avc1.42001f',width,height,bitrate:500_000,framerate:fps});
+  if(!support.supported)return {supported:false,reason:'unsupported'};
+  canvas=new OffscreenCanvas(width,height);const ctx=canvas.getContext('2d');let chunks=0,bytes=0;
+  encoder=new VideoEncoder({output:c=>{chunks++;bytes+=c.byteLength;},error:()=>{}});encoder.configure(support.config);
+  const start=performance.now();
+  for(let i=0;i<frames;i++){ctx.fillStyle=`rgb(${i*17%255},${i*31%255},${i*7%255})`;ctx.fillRect(0,0,width,height);const frame=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps)});encoder.encode(frame,{keyFrame:i===0});frame.close();}
+  await encoder.flush();const elapsedMs=performance.now()-start;
+  return {supported:chunks>0,reason:chunks?'ok':'empty',probeFrames:frames,probeDuration:frames/fps,elapsedMs,bytes,encodeFps:frames/(elapsedMs/1000)};
+ } catch(_){return {supported:false,reason:'probe_failed'};} finally {try{encoder?.close();}catch(_){}}
+}
 async function prepare(file,options={}){
  const report=typeof options.onProgress==='function'?options.onProgress:()=>{};
  const original=reason=>({kind:'original',file,reason});
  if(options.mode==='original')return original('requested');
+ if(options.mode==='fast'){
+  const plan=await estimate(file,options);
+  if(!plan.eligible)return original(plan.reason||'unsupported');
+  if(plan.expectedSavings<=0)return original('estimate_no_savings');
+  const speed=await probeSpeed(options);
+  if(!speed.supported)return original('speed_probe_unsupported');
+  const uplink=Number.isFinite(options.uploadBytesPerSecond)&&options.uploadBytesPerSecond>0?options.uploadBytesPerSecond:0;
+  if(uplink>0){
+   const targetShort=options.maxShortSide||1080;const targetLong=Math.round(targetShort*Math.max(plan.width,plan.height)/Math.min(plan.width,plan.height));
+   const pixels=(targetShort*targetLong)/(320*180);
+   const encodeSeconds=(plan.duration/speed.probeDuration)*speed.elapsedMs/1000*pixels;
+   const timeOriginal=file.size/uplink,timeCompressed=plan.estimatedBytes/uplink+encodeSeconds;
+   if(timeCompressed>=timeOriginal)return original('original_faster');
+   plan.speed={encodeFps:speed.encodeFps,encodeSeconds,uplinkBytesPerSecond:uplink,estimatedOriginalSeconds:timeOriginal,estimatedCompressedSeconds:timeCompressed};
+  }
+  options={...options,_plan:plan};
+ }
  if(!globalThis.VideoEncoder || !globalThis.VideoDecoder || !navigator.storage?.getDirectory)return original('unsupported');
  const cap=options.maxShortSide||1080;
  let input,output,key,writer;
@@ -35,4 +83,4 @@ async function prepare(file,options={}){
  } catch(e){if(output)try{await output.cancel();}catch(_){} if(writer)try{await writer.abort();}catch(_){} if(key)await removeSaved(key);return original('conversion_failed');}
  finally {input?.dispose();}
 }
-globalThis.KleosFast1080={prepare,getSaved,removeSaved};
+globalThis.KleosFast1080={prepare,getSaved,removeSaved,estimate,probeSpeed};

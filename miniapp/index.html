@@ -276,19 +276,25 @@
   .top button:focus-visible,#ed-upload :is(button,label):focus-within{outline:2px solid #5ae1c2;outline-offset:3px}
 </style>
 <link rel="stylesheet" href="./studio.css?v=fs-20261231-2">
+
 <link rel="stylesheet" href="./dock.css?v=fs-b18b7a4">
 <link rel="stylesheet" href="./feed.css?v=car-20261231-2">
 <link rel="stylesheet" href="./theme-v4.css?v=v4-4">
 <link rel="stylesheet" href="./reels.css?v=reels-10">
 <link rel="stylesheet" href="./settings.css?v=2">
 <script src="./reels.js?v=reels-10" defer></script>
+<script src="./upload-sheet.js?v=waveA-1" defer></script>
+<script src="./speed-upload.js?v=1" defer></script>
 <script src="./dock.js?v=fs-b18b7a4" defer></script>
 <style>
   /* Telegram safe area (JS vars) must also clear studio.css paddings. */
   main{padding-bottom:calc(112px + var(--safe-bottom))}
   #toast{bottom:calc(112px + var(--safe-bottom))}
 </style>
+<link rel="stylesheet" href="./studio-pro.css?v=waveA-2">
+<script src="./studio-pro.js?v=waveA-2" defer></script>
 <link rel="stylesheet" href="./editor-panel.css?v=1">
+<link rel="stylesheet" href="./upload-sheet.css?v=1">
 <link rel="stylesheet" href="./theme-toggle.css?v=1">
   <style>#resume-label.hidden{display:none!important}.quality-options{display:flex;gap:8px;align-items:stretch;padding:0;margin:0 0 12px;border:0;width:100%}.quality-choice{flex:1;position:relative;cursor:pointer}.quality-choice input{position:absolute;opacity:0;pointer-events:none}.quality-choice span{display:block;text-align:center;padding:11px 6px;border:1px solid currentColor;border-radius:12px;background:rgba(127,127,127,.06);font-size:12px;line-height:1.2;color:inherit}.quality-choice input:checked+span{outline:2px solid var(--accent,#f45d58);outline-offset:-2px;background:rgba(240,90,84,.14)}.quality-choice input:focus-visible+span{outline:2px solid currentColor;outline-offset:2px}</style>
   <script src="./sha256.min.js?v=1"></script>
@@ -330,17 +336,18 @@
               <label class="quality-choice"><input id="quality-fast" type="radio" name="upload-quality" value="fast" checked><span>Быстрая · до 1080p</span></label>
               <label class="quality-choice"><input id="quality-original" type="radio" name="upload-quality" value="original"><span>Оригинал</span></label>
             </fieldset>
-            <label class="kleos-action primary" for="file">
-              Выбрать видео
+            <button type="button" class="kleos-action primary" id="upload-open">
+              Отправить в Telegram
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9m-4-4 4 4-4 4"/></svg>
-              <input type="file" id="file" accept="video/*,.mov,.mkv,.webm">
-            </label>
-
+            </button>
+            <button type="button" class="kleos-action secondary" id="gallery-open">Выбрать из галереи</button>
+            <input type="file" id="file" accept="video/*,.mov,.mkv,.webm" hidden>
           </div>
           <p class="kleos-spec">MP4 · MOV · MKV · WEBM · до 500 МБ · до 5 минут<br>Нужны хотя бы три разные фразы.</p>
           <div id="up-progress" class="hidden">
             <div class="bar"><i id="up-bar" style="width:0%"></i></div>
             <div class="meta" id="up-text">Загружаю…</div>
+            <button type="button" class="ghost" id="speed-cancel">Отменить передачу</button>
           </div>
         </div>
         <section class="car" id="examples" aria-label="Карусель возможностей KLEOS">
@@ -475,6 +482,7 @@
           <div class="meta" id="job-meta"></div>
           <div class="err" id="job-error"></div>
           <button class="ghost hidden" id="job-refresh" type="button" style="margin-top:10px">Обновить статус</button>
+          <button class="ghost hidden" id="job-retry" type="button" style="margin-top:8px">Повторить обработку</button>
           <p class="meta hidden" id="job-refresh-note" style="margin-top:8px"></p>
         </div>
         <button class="ghost" id="new-job">Новое видео</button>
@@ -576,6 +584,11 @@
           <button data-f="dejavu-mono" style="font-family:'DejaVu Sans Mono',monospace">DejaVu Mono</button>
           <button data-f="liberation" style="font-family:'Liberation Sans',sans-serif">Liberation Sans</button>
           <button data-f="liberation-serif" style="font-family:'Liberation Serif',serif">Liberation Serif</button>
+          <button data-f="montserrat" style="font-family:Montserrat,sans-serif">Montserrat</button>
+          <button data-f="oswald" style="font-family:Oswald,sans-serif">Oswald</button>
+          <button data-f="rubik" style="font-family:Rubik,sans-serif">Rubik</button>
+          <button data-f="unbounded" style="font-family:Unbounded,sans-serif">Unbounded</button>
+          <button data-f="russo" style="font-family:'Russo One',sans-serif">Russo One</button>
         </div>
         <button class="ghost" id="btn-own-font" disabled style="margin-top:10px">Свои шрифты недоступны</button>
         <div class="swrow"><div class="txt"><b>Полужирный</b></div><button class="sw" id="sw-bold"></button></div>
@@ -1127,7 +1140,7 @@ async function onPick(e){
   uploadBusy=true;$("file").disabled=true;$("resume-file").disabled=true;
   go('library');uploadView('Проверяем, можно ли уменьшить видео…',0,1);
   let prepared;
-  try {prepared=await KleosFast1080.prepare(f,{mode:'fast',onProgress:p=>uploadView(`Сжимаю до 1080p… ${p}%. Не закрывай приложение.`,p,100)});}
+  try {prepared=await KleosFast1080.prepare(f,{mode:'fast',uploadBytesPerSecond:window.kleosMeasuredUploadBytesPerSecond?.(),onProgress:p=>uploadView(`Сжимаю до 1080p… ${p}%. Не закрывай приложение.`,p,100)});}
   catch(_){prepared={kind:'original',file:f,reason:'conversion_failed'};}
   finally {uploadBusy=false;$("file").disabled=false;$("resume-file").disabled=false;}
   if(prepared.kind==='original' && prepared.reason!=='already_small')uploadView('Не удалось уменьшить видео. Загружаю оригинал…',0,f.size);
@@ -1228,6 +1241,7 @@ function showJobRefresh(message, note){
 }
 function hideJobRefresh(){
   $("job-refresh").classList.add("hidden");
+  $("job-retry").classList.add("hidden");
   $("job-refresh-note").classList.add("hidden");
 }
 // Only one GET at a time. A late reply cannot mutate a newly opened editor.
@@ -1250,7 +1264,8 @@ async function startPoll(){
         if (job.status === "done"){ claimOffer(); refreshBalance(); }
         await loadScripts();
       } else if (job.status === "error"){
-        showJobRefresh(job.error || "Обработка завершилась с ошибкой.", "Обновление только проверит статус.");
+        showJobRefresh("Обработка завершилась с ошибкой.", "Можно повторить обработку без повторной загрузки видео.");
+        $("job-retry").classList.remove("hidden");
       } else {
         state.poll = setTimeout(tick, 3000);
       }
@@ -1273,9 +1288,20 @@ async function loadScripts(){
       (await api(base + path)).json()));
     if (state.generation !== generation) return;
     state.summary = summary;
+    const variants = summary?.variants && typeof summary.variants === "object" ? summary.variants : {};
+    qsa("#seg button").forEach(button => {
+      const available = Object.hasOwn(variants, button.dataset.v);
+      button.hidden = !available;
+      button.disabled = !available;
+    });
+    const availableVariant = ["short", "medium", "long"].find(key => Object.hasOwn(variants, key));
+    if (!availableVariant){
+      showEd("job"); setJobStatus({status:"offline", stage:"Сценарии недоступны"});
+      showJobRefresh("Не удалось загрузить доступные сценарии.", "Обнови статус задачи и попробуй снова.");
+      return false;
+    }
     restoreStyle(settings.style || {});
-    state.variant = state.summary.selected || "short";
-    if (!state.summary.variants[state.variant]) state.variant = "short";
+    state.variant = Object.hasOwn(variants, summary.selected) ? summary.selected : availableVariant;
     renderScripts();
     showEd("scripts");
     setupSourceVideo();
@@ -1688,7 +1714,9 @@ const FONT_STACK = {
   "dejavu-serif": "'DejaVu Serif',serif",
   "dejavu-mono": "'DejaVu Sans Mono',monospace",
   liberation: "'Liberation Sans',sans-serif",
-  "liberation-serif": "'Liberation Serif',serif"
+  "liberation-serif": "'Liberation Serif',serif",
+  montserrat: "Montserrat,sans-serif", oswald: "Oswald,sans-serif", rubik: "Rubik,sans-serif",
+  unbounded: "Unbounded,sans-serif", russo: "'Russo One',sans-serif"
 };
 qsa("#font-row button").forEach(b => {
   b.onclick = () => {
@@ -1850,7 +1878,22 @@ function syncSettingsUI(){
 
 function styleToApi(){
   const st = state.style;
+  const interactiveStudio = window.KleosStudio?.getApiStyle?.();
+  const studio = interactiveStudio || {
+    x: Math.max(0, Math.min(1, st.position_x / 100)),
+    y: Math.max(0, Math.min(1, st.position_y / 100)),
+    fontSize: Math.max(1, Math.min(20, Number((st.size / 10).toFixed(1)))),
+    fontFamily: ({dejavu:'dejavu', 'dejavu-serif':'dejavu-serif', 'dejavu-mono':'dejavu-mono', liberation:'liberation', 'liberation-serif':'liberation-serif', montserrat:'montserrat', oswald:'oswald', rubik:'rubik', unbounded:'unbounded', russo:'russo'})[st.font] || 'dejavu',
+    weight: st.bold ? 'bold' : 'normal', case: st.upper ? 'upper' : 'none',
+    color: /^#[0-9a-f]{6}$/i.test(st.color) ? st.color.toUpperCase() : '#FFFFFF',
+    strokeColor: '#000000', strokeWidth: Math.max(0, Math.min(8, st.outline)),
+    shadow: Math.max(0, Math.min(8, st.shadow)),
+    background: st.bg === 'dark' ? 'box' : 'none',
+    lineHeight: Math.max(.8, Math.min(2, 1.18 + st.line / 100)),
+    animation: 'none', highlightColor: '#E9B872'
+  };
   return {
+    studio,
     enhanceAudio: !!st.enhanceAudio,
     retouch: effects?.retouch === true && st.retouch,
     autoInserts: effects?.autoInserts === true && st.autoInserts,
@@ -1890,7 +1933,23 @@ function restoreStyle(saved){
   st.position_y = saved.position_y ?? st.position_y;
   st.subMode = saved.mode === "words" ? "word" : "phrase";
   if (saved.size) st.size = Math.round(saved.size * 100 / 18);
+  // The renderer-neutral studio contract is authoritative for editor typography.
+  const studio = saved.studio;
+  if (studio && typeof studio === "object") {
+    st.position_x = Math.round(Math.max(0, Math.min(1, Number(studio.x) || 0)) * 100);
+    st.position_y = Math.round(Math.max(0, Math.min(1, Number(studio.y) || 0)) * 100);
+    st.size = Math.round(Math.max(1, Math.min(20, Number(studio.fontSize) || 7.8)) * 10);
+    if (Object.hasOwn(FONT_STACK, studio.fontFamily)) st.font = studio.fontFamily;
+    st.bold = studio.weight === "bold";
+    st.upper = studio.case === "upper";
+    st.color = /^#[0-9a-f]{6}$/i.test(studio.color || "") ? studio.color.toUpperCase() : st.color;
+    st.outline = Math.max(0, Math.min(8, Number(studio.strokeWidth) || 0));
+    st.shadow = Math.max(0, Math.min(8, Number(studio.shadow) || 0));
+    st.bg = studio.background === "box" ? "dark" : "none";
+    st.line = Math.round((Math.max(.8, Math.min(2, Number(studio.lineHeight) || 1.18)) - 1.18) * 100);
+  }
   state.style = st;
+  if (saved.studio && window.KleosStudio) window.KleosStudio.setStyle(saved.studio);
   syncSettingsUI();
 }
 async function saveStyle(){
@@ -2007,6 +2066,23 @@ qsa("#seg button").forEach(b => b.onclick = async () => {
   renderScripts();
 });
 $("job-refresh").onclick = startPoll;
+$("job-retry").onclick = async () => {
+  const button = $("job-retry");
+  const jid = state.job;
+  if (button.disabled || !jid) return;
+  button.disabled = true;
+  button.textContent = "Ставлю в очередь…";
+  $("job-error").textContent = "";
+  try {
+    await api("/api/jobs/" + encodeURIComponent(jid) + "/retry", {method:"POST"});
+    if (state.job === jid) await startPoll();
+  } catch (_) {
+    if (state.job === jid) $("job-error").textContent = "Не удалось поставить обработку в очередь. Проверь соединение и попробуй ещё раз.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Повторить обработку";
+  }
+};
 $("render-btn").onclick = doRender;
 
 (async function boot(){
@@ -2020,6 +2096,14 @@ $("render-btn").onclick = doRender;
   if (u){ $("pf-name").textContent = [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || "Пользователь"; $("pf-avatar").textContent = (u.first_name || "K")[0].toUpperCase(); }
   go("editor");
   showEd("upload");
+  const requestedJob = new URLSearchParams(location.search).get("job");
+  if (requestedJob && /^[0-9a-f]{16}$/.test(requestedJob)) {
+    try {
+      const response = await api("/api/jobs/" + encodeURIComponent(requestedJob));
+      const job = await response.json();
+      if (job && (!job.id || job.id === requestedJob)) { state.job=requestedJob; jobStore(requestedJob); startPoll(); return; }
+    } catch (_) { /* fall through to saved upload/job state */ }
+  }
   if (!(await recoverUpload())) {
     try {
       const jid=localStorage.getItem(JOB_KEY);
@@ -2232,5 +2316,6 @@ $("render-btn").onclick = doRender;
   setActive(0);
 })();
 </script>
+
 </body>
 </html>
