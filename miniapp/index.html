@@ -290,6 +290,8 @@
 </style>
 <link rel="stylesheet" href="./editor-panel.css?v=1">
 <link rel="stylesheet" href="./theme-toggle.css?v=1">
+  <style>#resume-label.hidden{display:none!important}</style>
+  <script src="./sha256.min.js?v=1"></script>
 </head>
 <body>
 <div class="app">
@@ -330,7 +332,7 @@
             </label>
 
           </div>
-          <p class="kleos-spec">MP4 · MOV · MKV · WEBM · до 180 МБ · до 5 минут<br>Нужны хотя бы три разные фразы.</p>
+          <p class="kleos-spec">MP4 · MOV · MKV · WEBM · до 500 МБ · до 5 минут<br>Нужны хотя бы три разные фразы.</p>
           <div id="up-progress" class="hidden">
             <div class="bar"><i id="up-bar" style="width:0%"></i></div>
             <div class="meta" id="up-text">Загружаю…</div>
@@ -667,7 +669,16 @@
 
     <section class="screen" id="scr-library">
       <h1>Мои ролики</h1>
-      <p class="sub">Готовые и неудачные проекты. Можно вернуться, доделать или переместить в корзину.</p>
+      <p class="sub">Загрузки и проекты. Можно вернуться и продолжить монтаж.</p>
+      <div id="upload-card" class="card glass hidden" role="status" aria-live="polite" style="margin-bottom:16px">
+        <b id="upload-title">Загрузка видео</b>
+        <div class="bar" style="margin-top:10px"><i id="upload-bar" style="width:0%"></i></div>
+        <p class="meta" id="upload-status" style="margin-top:8px"></p>
+        <label id="resume-label" class="ghost hidden" for="resume-file" style="display:block;margin-top:8px;text-align:center;cursor:pointer">Продолжить загрузку
+          <input type="file" id="resume-file" accept="video/*,.mov,.mkv,.webm" style="position:absolute;width:1px;height:1px;opacity:0">
+        </label>
+        <button id="open-upload-job" class="ghost hidden" type="button" style="margin-top:8px">Открыть ролик</button>
+      </div>
       <div class="stat2">
         <div class="box glass"><b id="lib-done">0</b><span>готовых</span></div>
         <div class="box glass"><b id="lib-fail" style="color:#f0a08a">0</b><span>неудачных</span></div>
@@ -945,49 +956,135 @@ document.addEventListener("click", e => {
 });
 
 function showEd(which){
-  for (const v of ["ed-upload","ed-job","ed-scripts","ed-loading"])
-    $(v).classList.toggle("hidden", v !== "ed-"+which);
+  ["ed-upload","ed-job","ed-scripts","ed-loading"].forEach(id => {
+    $(id).classList.toggle("hidden", id !== "ed-"+which);
+  });
 }
-function upload(file){
-  if ($("file").disabled) return;
-  const generation = state.generation;
-  $("file").disabled = true;
-  showEd("upload");
-  $("up-progress").classList.remove("hidden");
-  $("up-bar").style.width = "0%";
-  $("up-text").textContent = "Загружаю…";
-  const fd = new FormData(); fd.append("file", file, file.name);
-  const xhr = new XMLHttpRequest();
-  xhr.open("POST", API+"/api/jobs");
-  const init = tg?.initData; if (init) xhr.setRequestHeader("X-Telegram-Init-Data", init);
-  xhr.upload.onprogress = e => {
-    if (e.lengthComputable){
-      const p = Math.round(e.loaded/e.total*100);
-      $("up-bar").style.width = p+"%"; $("up-text").textContent = `Загружаю… ${p}%`;
+const UPLOAD_KEY = "kleos_upload_v1";
+const JOB_KEY = "kleos_active_job_v1";
+let activeUpload = null;
+let uploadBusy = false;
+function uploadStore(value){
+  activeUpload = value;
+  try { if (value) localStorage.setItem(UPLOAD_KEY, JSON.stringify(value)); else localStorage.removeItem(UPLOAD_KEY); } catch (_) {}
+}
+function jobStore(jid){ try { if (jid) localStorage.setItem(JOB_KEY, jid); else localStorage.removeItem(JOB_KEY); } catch (_) {} }
+function restoreUpload(){
+  try {
+    const value = JSON.parse(localStorage.getItem(UPLOAD_KEY) || "null");
+    const uploadIdOk = /^[0-9a-f]{32}$/.test(value?.upload_id || "");
+    const jobIdOk = /^[0-9a-f]{16}$/.test(value?.job_id || "");
+    if (value && (uploadIdOk || jobIdOk) && Number.isSafeInteger(value.size) && value.size > 0) return value;
+  } catch (_) {}
+  return null;
+}
+function uploadView(text, offset=0, size=1, resume=false, open=false){
+  $("upload-card").classList.remove("hidden");
+  $("upload-bar").style.width = `${Math.max(0, Math.min(100, Math.floor(offset / size * 100)))}%`;
+  $("upload-status").textContent = text;
+  $("resume-label").classList.toggle("hidden", !resume);
+  $("resume-label").style.display = resume ? "block" : "none";
+  $("open-upload-job").classList.toggle("hidden", !open);
+}
+async function fingerprint(file){
+  if (!globalThis.KleosSha?.sha256) throw new Error("Не загрузился модуль проверки видео. Обнови приложение.");
+  const hash=KleosSha.sha256.create();
+  const block=4*1024*1024;
+  for(let offset=0;offset<file.size;offset+=block){
+    const bytes=new Uint8Array(await file.slice(offset,offset+block).arrayBuffer());
+    hash.update(bytes);
+    uploadView(`Проверяем видео… ${Math.floor(Math.min(file.size,offset+bytes.length)/file.size*100)}%`,0,file.size);
+    await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  return [...hash.digest()].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+async function uploadRequest(path, opts={}){
+  const r = await fetch(API+path, {...opts, headers:headers(opts.headers || {})});
+  let body = {}; try { body = await r.json(); } catch (_) {}
+  if (!r.ok){ const e = new Error(typeof body.detail === "string" ? body.detail : "Не удалось продолжить загрузку."); e.status=r.status; e.body=body; throw e; }
+  return body;
+}
+async function upload(file, previous=null){
+  if (uploadBusy) return;
+  uploadBusy = true; $("file").disabled = true; $("resume-file").disabled = true;
+  go("library");
+  uploadView("Готовим видео…", 0, file.size);
+  let lastOffset = 0;
+  try {
+    const hash = await fingerprint(file);
+    if (previous && (previous.size !== file.size || previous.fingerprint !== hash)) throw new Error("Выбери то же самое видео, чтобы продолжить загрузку.");
+    let session = previous;
+    if (!session){
+      const token = new Uint8Array(16); crypto.getRandomValues(token);
+      session = {upload_id:[...token].map(x=>x.toString(16).padStart(2,"0")).join(""), size:file.size, fingerprint:hash, name:file.name};
+      uploadStore(session);
     }
-  };
-  xhr.timeout = 300000;
-  xhr.onloadend = () => { $("file").disabled = false; $("file").value = ""; };
-  xhr.onerror = xhr.ontimeout = () => { $("up-text").textContent = "Нет ответа. Проверь «Мои ролики» перед повторной загрузкой."; };
-  xhr.onload = () => {
-    if (generation !== state.generation){ toast("Проверь загрузку в разделе «Мои ролики»"); return; }
-    let j;
-    try { j = JSON.parse(xhr.responseText); } catch { j = {}; }
-    if (xhr.status >= 400 || !j?.job_id){
-      $("up-text").textContent = j?.detail || "Не удалось загрузить видео.";
-      return;
+    if (!session.job_id){
+      const created = await uploadRequest("/api/uploads", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({size:file.size,upload_id:session.upload_id,sha256:hash})});
+      session.job_id = created.job_id; uploadStore(session);
     }
-    state.job = j.job_id;
-    $("up-progress").classList.add("hidden");
-    startPoll();
-  };
-  xhr.send(fd);
+    let status = await uploadRequest(`/api/uploads/${session.job_id}`);
+    if (status.size !== file.size) throw new Error("Размер файла не совпадает с сохранённой загрузкой.");
+    if (status.status !== "uploading"){
+      if (status.status === "error") throw new Error(status.error || "Загрузка завершилась с ошибкой.");
+      return uploadFinished(session.job_id);
+    }
+    let offset = status.offset;
+    lastOffset = offset;
+    const chunkSize = Math.min(status.chunk_size || 4*1024*1024, 4*1024*1024);
+    while (offset < file.size){
+      uploadView(`Загружаю… ${Math.floor(offset/file.size*100)}%. Не закрывай приложение до завершения передачи.`, offset, file.size);
+      try {
+        const result = await uploadRequest(`/api/uploads/${session.job_id}/chunk?offset=${offset}`, {method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file.slice(offset, offset+chunkSize)});
+        if (!(result.offset > offset && result.offset <= file.size)) throw new Error("Сервер вернул неверную позицию загрузки.");
+        offset = result.offset; lastOffset = offset;
+      } catch (e){
+        if (e.status === 409 && Number.isSafeInteger(e.body?.offset) && e.body.offset > offset && e.body.offset <= file.size){ offset=e.body.offset; lastOffset=offset; continue; }
+        throw e;
+      }
+    }
+    uploadView("Видео передано. Проверяем файл…", file.size, file.size);
+    await uploadRequest(`/api/uploads/${session.job_id}/complete`, {method:"POST"});
+    uploadFinished(session.job_id);
+  } catch (e){
+    if (activeUpload && e.status === 422){ uploadStore(null); uploadView(e.message || "Ошибка файла. Выбери видео заново.",0,file.size); if(state.screen === "library") loadLibrary(); }
+    else if (activeUpload) uploadView(`${e.message || "Связь прервалась."} Выбери то же видео, чтобы продолжить с сохранённого места.`, lastOffset, file.size, true);
+    else uploadView(e.message || "Не удалось начать загрузку.", 0, file.size);
+  } finally { uploadBusy=false; $("file").disabled=false; $("resume-file").disabled=false; $("file").value=""; $("resume-file").value=""; }
+}
+function uploadFinished(jid){
+  uploadStore(null); state.job=jid; jobStore(jid);
+  uploadView("Видео загружено и передано на обработку. Можно закрыть приложение.", 1, 1, false, true);
+  if (state.screen === "library") loadLibrary();
+}
+async function recoverUpload(){
+  const session=restoreUpload(); if (!session) return false;
+  uploadStore(session); go("library");
+  if (!session.job_id){ uploadView("Загрузка была прервана. Выбери то же видео, чтобы продолжить.",0,session.size,true); return true; }
+  uploadView("Проверяем сохранённую загрузку…",0,session.size);
+  try {
+    const status=await uploadRequest(`/api/uploads/${session.job_id}`);
+    if (status.status === "uploading"){
+      uploadView(`Сохранено ${Math.floor(status.offset/status.size*100)}%. Выбери то же видео, чтобы продолжить.`,status.offset,status.size,true);
+    } else if (status.status === "error"){
+      uploadView(status.error || "Загрузка завершилась с ошибкой.",status.offset,status.size);
+      uploadStore(null);
+    } else uploadFinished(session.job_id);
+  } catch(e){ uploadView("Не удалось проверить загрузку. Проверь сеть и выбери то же видео для продолжения.",0,session.size,true); }
+  return true;
 }
 function onPick(e){
-  const f = e.target.files[0]; if (!f) return;
-  if (f.size > 180*1024*1024){ toast("Файл больше 180 МБ"); e.target.value=""; return; }
+  const f=e.target.files[0]; if (!f) return;
+  if (f.size === 0){ toast("Файл пустой"); e.target.value=""; return; }
+  if (f.size > 500*1024*1024){ toast("Файл больше 500 МБ"); e.target.value=""; return; }
+  if (activeUpload){ e.target.value=""; go("library"); uploadView("Сначала продолжи текущую загрузку.",0,activeUpload.size,true); return; }
   upload(f);
 }
+$("resume-file").addEventListener("change", e=>{ const f=e.target.files[0]; if (f && activeUpload) upload(f, activeUpload); });
+$("open-upload-job").onclick=()=>{
+  if (state.job){ go("editor"); startPoll(); return; }
+  try { const jid=localStorage.getItem(JOB_KEY); if (jid && /^[0-9a-f]{16}$/.test(jid)){ state.job=jid; go("editor"); startPoll(); } } catch (_) {}
+};
 $("file").addEventListener("click", () => trackEvent("file_picker_open"));
 $("file").addEventListener("change", onPick);
 document.addEventListener("kleos:reels-preview", () => trackEvent("reels_preview_open"));
@@ -1849,6 +1946,12 @@ $("render-btn").onclick = doRender;
   if (u){ $("pf-name").textContent = [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || "Пользователь"; $("pf-avatar").textContent = (u.first_name || "K")[0].toUpperCase(); }
   go("editor");
   showEd("upload");
+  if (!(await recoverUpload())) {
+    try {
+      const jid=localStorage.getItem(JOB_KEY);
+      if (jid && /^[0-9a-f]{16}$/.test(jid)) { state.job=jid; go("library"); uploadView("Продолжить работу с сохранённым роликом.",1,1,false,true); }
+    } catch (_) {}
+  }
 })();
 
 (function initCarousel(){
