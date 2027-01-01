@@ -290,8 +290,9 @@
 </style>
 <link rel="stylesheet" href="./editor-panel.css?v=1">
 <link rel="stylesheet" href="./theme-toggle.css?v=1">
-  <style>#resume-label.hidden{display:none!important}</style>
+  <style>#resume-label.hidden{display:none!important}.quality-options{display:flex;gap:8px;align-items:stretch;padding:0;margin:0 0 12px;border:0;width:100%}.quality-choice{flex:1;position:relative;cursor:pointer}.quality-choice input{position:absolute;opacity:0;pointer-events:none}.quality-choice span{display:block;text-align:center;padding:11px 6px;border:1px solid currentColor;border-radius:12px;background:rgba(127,127,127,.06);font-size:12px;line-height:1.2;color:inherit}.quality-choice input:checked+span{outline:2px solid var(--accent,#f45d58);outline-offset:-2px;background:rgba(240,90,84,.14)}.quality-choice input:focus-visible+span{outline:2px solid currentColor;outline-offset:2px}</style>
   <script src="./sha256.min.js?v=1"></script>
+  <script src="./fast1080.bundle.js?v=1"></script>
 </head>
 <body>
 <div class="app">
@@ -325,6 +326,10 @@
 
           </div>
           <div class="kleos-actions">
+            <fieldset id="upload-quality" class="quality-options" aria-label="Качество загрузки">
+              <label class="quality-choice"><input id="quality-fast" type="radio" name="upload-quality" value="fast" checked><span>Быстрая · до 1080p</span></label>
+              <label class="quality-choice"><input id="quality-original" type="radio" name="upload-quality" value="original"><span>Оригинал</span></label>
+            </fieldset>
             <label class="kleos-action primary" for="file">
               Выбрать видео
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9m-4-4 4 4-4 4"/></svg>
@@ -677,6 +682,7 @@
         <label id="resume-label" class="ghost hidden" for="resume-file" style="display:block;margin-top:8px;text-align:center;cursor:pointer">Продолжить загрузку
           <input type="file" id="resume-file" accept="video/*,.mov,.mkv,.webm" style="position:absolute;width:1px;height:1px;opacity:0">
         </label>
+        <button id="resume-prepared" class="ghost hidden" style="display:none;margin-top:8px" type="button">Продолжить загрузку</button>
         <button id="open-upload-job" class="ghost hidden" type="button" style="margin-top:8px">Открыть ролик</button>
         <button id="cancel-upload" class="ghost hidden" type="button" style="margin-top:8px">Начать другую загрузку</button>
       </div>
@@ -992,12 +998,17 @@ function restoreUpload(){
 }
 function uploadView(text, offset=0, size=1, resume=false, open=false){
   $("upload-card").classList.remove("hidden");
+  const prepared=!!activeUpload?.preparedKey;
+  const canCancel=resume;
+  $("resume-prepared").classList.toggle("hidden", !(resume && prepared));
+  $("resume-prepared").style.display=resume && prepared ? "block" : "none";
+  resume=resume && !prepared;
   $("upload-bar").style.width = `${Math.max(0, Math.min(100, Math.floor(offset / size * 100)))}%`;
   $("upload-status").textContent = text;
   $("resume-label").classList.toggle("hidden", !resume);
   $("resume-label").style.display = resume ? "block" : "none";
   $("open-upload-job").classList.toggle("hidden", !open);
-  $("cancel-upload").classList.toggle("hidden", !resume);
+  $("cancel-upload").classList.toggle("hidden", !canCancel);
 }
 async function fingerprint(file){
   if (!globalThis.KleosSha?.sha256) throw new Error("Не загрузился модуль проверки видео. Обнови приложение.");
@@ -1017,7 +1028,7 @@ async function uploadRequest(path, opts={}){
   if (!r.ok){ const e = new Error(typeof body.detail === "string" ? body.detail : "Не удалось продолжить загрузку."); e.status=r.status; e.body=body; throw e; }
   return body;
 }
-async function upload(file, previous=null){
+async function upload(file, previous=null, prepared=null){
   if (uploadBusy) return;
   uploadBusy = true; $("file").disabled = true; $("resume-file").disabled = true;
   go("library");
@@ -1031,7 +1042,7 @@ async function upload(file, previous=null){
     let session = previous;
     if (!session){
       const token = new Uint8Array(16); crypto.getRandomValues(token);
-      session = {upload_id:[...token].map(x=>x.toString(16).padStart(2,"0")).join(""), size:file.size, fingerprint:hash, name:file.name};
+      session = {upload_id:[...token].map(x=>x.toString(16).padStart(2,"0")).join(""), size:file.size, fingerprint:hash, name:file.name, ...(prepared?.storageKey ? {preparedKey:prepared.storageKey} : {})};
       uploadStore(session);
     }
     if (!session.job_id){
@@ -1069,20 +1080,28 @@ async function upload(file, previous=null){
     uploadFinished(session.job_id);
   } catch (e){
     diag('upload_error',diagStage,e.status?'http':e instanceof TypeError?'network':'exception',e.status||0,Math.floor(lastOffset/file.size*100),activeUpload?.job_id||'');
-    if (activeUpload && e.status === 422){ uploadStore(null); uploadView(e.message || "Ошибка файла. Выбери видео заново.",0,file.size); if(state.screen === "library") loadLibrary(); }
-    else if (activeUpload) uploadView(`${e.message || "Связь прервалась."} Выбери то же видео, чтобы продолжить с сохранённого места.`, lastOffset, file.size, true);
+    if(!activeUpload && prepared?.storageKey)globalThis.KleosFast1080?.removeSaved(prepared.storageKey);
+    if (activeUpload && e.status === 422){ const key=activeUpload.preparedKey;uploadStore(null);if(key)globalThis.KleosFast1080?.removeSaved(key);uploadView(e.message || "Ошибка файла. Выбери видео заново.",0,file.size); if(state.screen === "library") loadLibrary(); }
+    else if (activeUpload) uploadView(activeUpload.preparedKey ? `${e.message || "Связь прервалась."} Продолжи загрузку с сохранённого места.` : `${e.message || "Связь прервалась."} Выбери то же видео, чтобы продолжить с сохранённого места.`, lastOffset, file.size, true);
     else uploadView(e.message || "Не удалось начать загрузку.", 0, file.size);
   } finally { uploadBusy=false; $("file").disabled=false; $("resume-file").disabled=false; $("file").value=""; $("resume-file").value=""; }
 }
 function uploadFinished(jid){
   diag('upload_complete','complete','none',0,100,jid);
+  const preparedKey=activeUpload?.preparedKey;
   uploadStore(null); state.job=jid; jobStore(jid);
+  if(preparedKey) globalThis.KleosFast1080?.removeSaved(preparedKey);
   uploadView("Видео загружено и передано на обработку. Можно закрыть приложение.", 1, 1, false, true);
   if (state.screen === "library") loadLibrary();
 }
 async function recoverUpload(){
   const session=restoreUpload(); if (!session) return false;
   uploadStore(session); go("library");
+  if (session.preparedKey){
+    const saved=await globalThis.KleosFast1080?.getSaved(session.preparedKey);
+    if(saved && saved.size===session.size){uploadView("Нашла подготовленное видео. Продолжаем загрузку…",0,session.size); await upload(saved,session);return true;}
+    uploadView("Подготовленная копия не найдена. Начни новую загрузку: исходное видео не изменено.",0,session.size,true);$("resume-prepared").classList.add("hidden");$("resume-prepared").style.display="none";return true;
+  }
   if (!session.job_id){ uploadView("Загрузка была прервана. Выбери то же видео, чтобы продолжить.",0,session.size,true); return true; }
   uploadView("Проверяем сохранённую загрузку…",0,session.size);
   try {
@@ -1096,19 +1115,45 @@ async function recoverUpload(){
   } catch(e){ uploadView("Не удалось проверить загрузку. Проверь сеть и выбери то же видео для продолжения.",0,session.size,true); }
   return true;
 }
-function onPick(e){
+async function onPick(e){
   const f=e.target.files[0]; if (!f) return;
   diag('upload_select','picker');
   if (f.size === 0){ toast("Файл пустой"); e.target.value=""; return; }
   if (f.size > 500*1024*1024){ toast("Файл больше 500 МБ"); e.target.value=""; return; }
   if (activeUpload){ e.target.value=""; go("library"); uploadView("Сначала продолжи текущую загрузку.",0,activeUpload.size,true); return; }
-  upload(f);
+  const mode=document.querySelector('input[name="upload-quality"]:checked')?.value || 'fast';
+  if(mode==='original' || !globalThis.KleosFast1080){upload(f);return;}
+  if(uploadBusy)return;
+  uploadBusy=true;$("file").disabled=true;$("resume-file").disabled=true;
+  go('library');uploadView('Проверяем, можно ли уменьшить видео…',0,1);
+  let prepared;
+  try {prepared=await KleosFast1080.prepare(f,{mode:'fast',onProgress:p=>uploadView(`Сжимаю до 1080p… ${p}%. Не закрывай приложение.`,p,100)});}
+  catch(_){prepared={kind:'original',file:f,reason:'conversion_failed'};}
+  finally {uploadBusy=false;$("file").disabled=false;$("resume-file").disabled=false;}
+  if(prepared.kind==='original' && prepared.reason!=='already_small')uploadView('Не удалось уменьшить видео. Загружаю оригинал…',0,f.size);
+  await upload(prepared.file,null,prepared);
 }
-$("resume-file").addEventListener("change", e=>{ const f=e.target.files[0]; if (f && activeUpload) upload(f, activeUpload); });
+$("resume-file").addEventListener("change", async e=>{
+  const f=e.target.files[0], session=activeUpload;if(!f||!session)return;
+  if(!session.preparedKey){upload(f,session);return;}
+  if(uploadBusy)return;uploadBusy=true;$("file").disabled=true;$("resume-file").disabled=true;
+  try {
+    const saved=await globalThis.KleosFast1080?.getSaved(session.preparedKey);
+    if(saved && saved.size===session.size){uploadBusy=false;await upload(saved,session);return;}
+    throw new Error('Подготовленная копия недоступна. Начни новую загрузку.');
+  } catch(err){uploadView(err.message||'Не удалось восстановить загрузку.',0,session.size,true);}
+  finally {uploadBusy=false;$("file").disabled=false;$("resume-file").disabled=false;e.target.value='';}
+});
+$("resume-prepared").onclick=async()=>{
+  const session=activeUpload;if(uploadBusy||!session?.preparedKey)return;
+  const saved=await globalThis.KleosFast1080?.getSaved(session.preparedKey);
+  if(!saved || saved.size!==session.size){uploadView('Подготовленная копия не найдена. Начни новую загрузку: исходное видео не изменено.',0,session.size,true);$("resume-prepared").classList.add("hidden");$("resume-prepared").style.display="none";return;}
+  await upload(saved,session);
+};
 $("cancel-upload").onclick=()=>{
   if (uploadBusy || !activeUpload) return;
   if (!confirm('Начать другую загрузку? Сохранённая часть текущего видео останется на сервере.')) return;
-  uploadStore(null); $("upload-card").classList.add("hidden"); go('editor');
+  const preparedKey=activeUpload.preparedKey;uploadStore(null);if(preparedKey)globalThis.KleosFast1080?.removeSaved(preparedKey); $("upload-card").classList.add("hidden"); go('editor');
 };
 $("open-upload-job").onclick=()=>{
   if (state.job){ go("editor"); startPoll(); return; }
