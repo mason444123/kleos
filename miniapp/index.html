@@ -1068,19 +1068,35 @@ async function upload(file, previous=null, prepared=null){
     }
     let offset = status.offset;
     lastOffset = offset;
-    const chunkSize = Math.min(status.chunk_size || 16*1024*1024, 16*1024*1024);
+    // 4 MiB chunks: proven on iOS WebView. 16 MiB fetch stalls there.
+    const chunkSize = Math.min(status.chunk_size || 4*1024*1024, 4*1024*1024);
     diagStage='chunk';
+    const sendChunk = (part, base) => new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', API + `/api/uploads/${session.job_id}/chunk?offset=${base}`);
+      xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+      const init = window.Telegram?.WebApp?.initData; if (init) xhr.setRequestHeader('X-Telegram-Init-Data', init);
+      xhr.timeout = 180000;
+      xhr.upload.onprogress = ev => { if (ev.lengthComputable) uploadView(`Загружаю… ${Math.floor((base+ev.loaded)/file.size*100)}%. Не закрывай приложение.`, base+ev.loaded, file.size); };
+      xhr.onload = () => { try { const body = JSON.parse(xhr.responseText || '{}'); if (xhr.status >= 200 && xhr.status < 300) resolve(body); else { const e = new Error(body.detail || 'Не удалось отправить часть.'); e.status = xhr.status; e.body = body; reject(e); } } catch (_) { reject(new Error('Сервер вернул неверный ответ.')); } };
+      xhr.onerror = () => reject(new TypeError('Связь прервалась.'));
+      xhr.ontimeout = () => reject(new TypeError('Превышено время отправки части.'));
+      xhr.send(part);
+    });
+    let stallRetries = 0;
     while (offset < file.size){
       uploadView(`Загружаю… ${Math.floor(offset/file.size*100)}%. Не закрывай приложение до завершения передачи.`, offset, file.size);
       try {
         const part = file.slice(offset, offset+chunkSize);
-        const result = await uploadRequest(`/api/uploads/${session.job_id}/chunk?offset=${offset}`, {method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:part});
+        const result = await sendChunk(part, offset);
+        stallRetries = 0;
         if (!(result.offset > offset && result.offset <= file.size)) throw new Error("Сервер вернул неверную позицию загрузки.");
         offset = result.offset; lastOffset = offset;
         const bucket=Math.floor(offset/file.size*10);
         if(bucket>progressBucket){progressBucket=bucket;diag('upload_progress','chunk','none',0,Math.floor(offset/file.size*100),session.job_id);}
       } catch (e){
         if (e.status === 409 && Number.isSafeInteger(e.body?.offset) && e.body.offset > offset && e.body.offset <= file.size){ offset=e.body.offset; lastOffset=offset; continue; }
+        if (stallRetries < 2){ stallRetries++; try { const st = await uploadRequest(`/api/uploads/${session.job_id}`); if (st.offset > offset) { offset = st.offset; lastOffset = offset; } continue; } catch (_) {} }
         throw e;
       }
     }
