@@ -284,7 +284,6 @@
 <link rel="stylesheet" href="./settings.css?v=2">
 <script src="./reels.js?v=reels-10" defer></script>
 <script src="./upload-sheet.js?v=waveA-1" defer></script>
-<script src="./speed-upload.js?v=1" defer></script>
 <script src="./dock.js?v=fs-b18b7a4" defer></script>
 <style>
   /* Telegram safe area (JS vars) must also clear studio.css paddings. */
@@ -333,8 +332,8 @@
           </div>
           <div class="kleos-actions">
             <fieldset id="upload-quality" class="quality-options" aria-label="Качество загрузки">
-              <label class="quality-choice"><input id="quality-fast" type="radio" name="upload-quality" value="fast" checked><span>Быстрая · до 1080p</span></label>
-              <label class="quality-choice"><input id="quality-original" type="radio" name="upload-quality" value="original"><span>Оригинал</span></label>
+              <label class="quality-choice"><input id="quality-fast" type="radio" name="upload-quality" value="fast"><span>Быстрая · до 1080p</span></label>
+              <label class="quality-choice"><input id="quality-original" type="radio" name="upload-quality" value="original" checked><span>Оригинал</span></label>
             </fieldset>
             <button type="button" class="kleos-action primary" id="upload-open">
               Отправить в Telegram
@@ -1050,17 +1049,16 @@ async function upload(file, previous=null, prepared=null){
   let diagStage = 'hash', progressBucket = -1;
   diag(previous ? 'upload_resume' : 'upload_start','hash','none',0,0,previous?.job_id||'');
   try {
-    const hash = await fingerprint(file);
-    if (previous && (previous.size !== file.size || previous.fingerprint !== hash)) throw new Error("Выбери то же самое видео, чтобы продолжить загрузку.");
+    if (previous && previous.size !== file.size) throw new Error("Выбери то же самое видео, чтобы продолжить загрузку.");
     let session = previous;
     if (!session){
       const token = new Uint8Array(16); crypto.getRandomValues(token);
-      session = {upload_id:[...token].map(x=>x.toString(16).padStart(2,"0")).join(""), size:file.size, fingerprint:hash, name:file.name, ...(prepared?.storageKey ? {preparedKey:prepared.storageKey} : {})};
+      session = {upload_id:[...token].map(x=>x.toString(16).padStart(2,"0")).join(""), size:file.size, name:file.name, ...(prepared?.storageKey ? {preparedKey:prepared.storageKey} : {})};
       uploadStore(session);
     }
     if (!session.job_id){
       diagStage='create';
-      const created = await uploadRequest("/api/uploads", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({size:file.size,upload_id:session.upload_id,sha256:hash})});
+      const created = await uploadRequest("/api/uploads", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({size:file.size,upload_id:session.upload_id})});
       session.job_id = created.job_id; uploadStore(session);
     }
     diagStage='status';
@@ -1072,12 +1070,13 @@ async function upload(file, previous=null, prepared=null){
     }
     let offset = status.offset;
     lastOffset = offset;
-    const chunkSize = Math.min(status.chunk_size || 4*1024*1024, 4*1024*1024);
+    const chunkSize = Math.min(status.chunk_size || 16*1024*1024, 16*1024*1024);
     diagStage='chunk';
     while (offset < file.size){
       uploadView(`Загружаю… ${Math.floor(offset/file.size*100)}%. Не закрывай приложение до завершения передачи.`, offset, file.size);
       try {
-        const result = await uploadRequest(`/api/uploads/${session.job_id}/chunk?offset=${offset}`, {method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:file.slice(offset, offset+chunkSize)});
+        const part = file.slice(offset, offset+chunkSize);
+        const result = await uploadRequest(`/api/uploads/${session.job_id}/chunk?offset=${offset}`, {method:"POST", headers:{"Content-Type":"application/octet-stream"}, body:part});
         if (!(result.offset > offset && result.offset <= file.size)) throw new Error("Сервер вернул неверную позицию загрузки.");
         offset = result.offset; lastOffset = offset;
         const bucket=Math.floor(offset/file.size*10);
