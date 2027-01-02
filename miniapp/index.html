@@ -283,7 +283,9 @@
 <link rel="stylesheet" href="./reels.css?v=reels-10">
 <link rel="stylesheet" href="./settings.css?v=2">
 <script src="./reels.js?v=reels-10" defer></script>
-<script src="./upload-sheet.js?v=waveA-1" defer></script>
+<script>
+window.kleosOpenRequestedJob=async()=>{const jid=new URLSearchParams(location.search).get('job');if(!jid||!/^[0-9a-f]{16}$/.test(jid))return false;try{const r=await api('/api/jobs/'+encodeURIComponent(jid));if(!r.ok)return false;const job=await r.json();if(!job||job.id&&job.id!==jid)return false;state.job=jid;jobStore(jid);go('editor');startPoll();return true}catch(_){return false}};
+</script>
 <script src="./dock.js?v=fs-b18b7a4" defer></script>
 <style>
   /* Telegram safe area (JS vars) must also clear studio.css paddings. */
@@ -293,11 +295,18 @@
 <link rel="stylesheet" href="./studio-pro.css?v=waveA-2">
 <script src="./studio-pro.js?v=waveA-2" defer></script>
 <link rel="stylesheet" href="./editor-panel.css?v=1">
-<link rel="stylesheet" href="./upload-sheet.css?v=1">
 <link rel="stylesheet" href="./theme-toggle.css?v=1">
-  <style>#resume-label.hidden{display:none!important}.quality-options{display:flex;gap:8px;align-items:stretch;padding:0;margin:0 0 12px;border:0;width:100%}.quality-choice{flex:1;position:relative;cursor:pointer}.quality-choice input{position:absolute;opacity:0;pointer-events:none}.quality-choice span{display:block;text-align:center;padding:11px 6px;border:1px solid currentColor;border-radius:12px;background:rgba(127,127,127,.06);font-size:12px;line-height:1.2;color:inherit}.quality-choice input:checked+span{outline:2px solid var(--accent,#f45d58);outline-offset:-2px;background:rgba(240,90,84,.14)}.quality-choice input:focus-visible+span{outline:2px solid currentColor;outline-offset:2px}</style>
-  <script src="./sha256.min.js?v=1"></script>
-  <script src="./fast1080.bundle.js?v=1"></script>
+  <style>
+#resume-label.hidden{display:none!important}
+#ed-upload .bt-upload{position:relative;flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:12px;min-height:76px;border-radius:22px;border:0;cursor:pointer;color:#fff;font:700 19px/1 Inter,system-ui,sans-serif;letter-spacing:-.01em;background:linear-gradient(180deg,#4d6cf2 0%,#3b5be8 55%,#3553da 100%);box-shadow:0 14px 30px rgba(60,95,232,.38),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.14);transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s ease,filter .16s ease;-webkit-tap-highlight-color:transparent;user-select:none;overflow:hidden}
+#ed-upload .bt-upload svg{width:24px;height:24px;flex:0 0 24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#ed-upload .bt-upload::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.28),transparent 60%);pointer-events:none}
+#ed-upload .bt-upload:active{transform:scale(.975);filter:brightness(.96);box-shadow:0 4px 10px rgba(60,95,232,.3),inset 0 2px 4px rgba(0,0,0,.18)}
+#ed-upload .bt-upload:focus-visible{outline:3px solid rgba(120,150,255,.7);outline-offset:3px}
+#ed-upload .bt-upload:disabled{opacity:.6;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#ed-upload .bt-upload{transition:none}}
+.bt-ver{opacity:.45}
+</style>
 </head>
 <body>
 <div class="app">
@@ -331,18 +340,13 @@
 
           </div>
           <div class="kleos-actions">
-            <fieldset id="upload-quality" class="quality-options" aria-label="Качество загрузки">
-              <label class="quality-choice"><input id="quality-fast" type="radio" name="upload-quality" value="fast"><span>Быстрая · до 1080p</span></label>
-              <label class="quality-choice"><input id="quality-original" type="radio" name="upload-quality" value="original" checked><span>Оригинал</span></label>
-            </fieldset>
-            <button type="button" class="kleos-action primary" id="upload-open">
-              Отправить в Telegram
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9m-4-4 4 4-4 4"/></svg>
-            </button>
-            <button type="button" class="kleos-action secondary" id="gallery-open">Выбрать из галереи</button>
+            <label class="bt-upload" id="upload-open" for="file" role="button" tabindex="0">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/></svg>
+              <span>Загрузить видео</span>
+            </label>
             <input type="file" id="file" accept="video/*,.mov,.mkv,.webm" hidden>
           </div>
-          <p class="kleos-spec">MP4 · MOV · MKV · WEBM · до 500 МБ · до 5 минут · загрузка v2<br>Нужны хотя бы три разные фразы.</p>
+          <p class="kleos-spec">MP4 · MOV · MKV · WEBM · до 500 МБ · до 5 минут <span class="bt-ver">v2</span></p>
           <div id="up-progress" class="hidden">
             <div class="bar"><i id="up-bar" style="width:0%"></i></div>
             <div class="meta" id="up-text">Загружаю…</div>
@@ -454,12 +458,6 @@
             <h3 class="fd-t">Один дубль — одно действие</h3>
             <details class="fd-d"><summary><span class="fd-sum-t">Практика</span><span class="fd-sum-i" aria-hidden="true"></span></summary><div class="fd-body">Не пытайся уместить в один абзац мысль, вопрос и пример. Каждое действие — отдельный кусок: его проще переснять и перерезать на монтаже. Веди себя так, будто зритель смотрит 1 на 1, и не читай с экрана — телесуфлёр держи как опору, произноси своими словами.</div></details>
           </article>
-          </div>
-          <div class="fc-end">
-            <p class="fc-end-t">Готовы записать свой talking-head?</p>
-            <label class="kleos-action primary" for="file">Начать монтаж
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9m-4-4 4 4-4 4"/></svg>
-            </label>
           </div>
         </section>
       </div>
@@ -1133,17 +1131,7 @@ async function onPick(e){
   if (f.size === 0){ toast("Файл пустой"); e.target.value=""; return; }
   if (f.size > 500*1024*1024){ toast("Файл больше 500 МБ"); e.target.value=""; return; }
   if (activeUpload){ e.target.value=""; go("library"); uploadView("Сначала продолжи текущую загрузку.",0,activeUpload.size,true); return; }
-  const mode=document.querySelector('input[name="upload-quality"]:checked')?.value || 'fast';
-  if(mode==='original' || !globalThis.KleosFast1080){upload(f);return;}
-  if(uploadBusy)return;
-  uploadBusy=true;$("file").disabled=true;$("resume-file").disabled=true;
-  go('library');uploadView('Проверяем, можно ли уменьшить видео…',0,1);
-  let prepared;
-  try {prepared=await KleosFast1080.prepare(f,{mode:'fast',uploadBytesPerSecond:window.kleosMeasuredUploadBytesPerSecond?.(),onProgress:p=>uploadView(`Сжимаю до 1080p… ${p}%. Не закрывай приложение.`,p,100)});}
-  catch(_){prepared={kind:'original',file:f,reason:'conversion_failed'};}
-  finally {uploadBusy=false;$("file").disabled=false;$("resume-file").disabled=false;}
-  if(prepared.kind==='original' && prepared.reason!=='already_small')uploadView('Не удалось уменьшить видео. Загружаю оригинал…',0,f.size);
-  await upload(prepared.file,null,prepared);
+  upload(f);
 }
 $("resume-file").addEventListener("change", async e=>{
   const f=e.target.files[0], session=activeUpload;if(!f||!session)return;
